@@ -6,4 +6,4 @@
 # To enforce it: Settings -> Branches -> add a branch protection rule for `main`
 # with "Require a pull request before merging" + "Require review from Code Owners".
 
-* @YOUR_GITHUB_USERNAME
+* @vadjik88
