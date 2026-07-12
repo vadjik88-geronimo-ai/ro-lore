@@ -1,0 +1,348 @@
+{
+  "_meta": {
+    "scope": "Professions (classes) as a lore entity, not gameplay stats. Fields: tier (novice|first|second), branch_from (profession id), first_episode, home_ru (гильдия/место + смысл), role_ru (боевая роль), lore_ru (что о профессии говорит её гильдия/квест), evolves_to, job_change_quest, lore_status (seed = засеяно из квестовых диалогов | todo = ЛОР ЕЩЁ СОБИРАТЬ). TODO-track: для каждой профессии дособрать — кто это, как появилась и зачем, в каком эпизоде; углублять по классам вторых профессий.",
+    "research_todo_ru": "Собрать лор профессий: происхождение каждого класса (кто, как, зачем появился), связь с богами/фракциями и историей Рун-Мидгартс, эпизод введения. Приоритет — вторые профессии (отмечены lore_status=todo) и происхождение первых. Источники: rAthena npc-скрипты гильдий, iRO Wiki class pages, ragnarok.fandom.",
+    "updated": "2026-07-11"
+  },
+  "professions": [
+    {
+      "id": "novice",
+      "name": "Novice",
+      "name_ru": "Новичок",
+      "tier": "novice",
+      "branch_from": "",
+      "first_episode": "ep1",
+      "job_change_quest": "",
+      "home_ru": "Стартовый путь любого героя",
+      "role_ru": "Начальный класс без специализации",
+      "lore_ru": "Чистый лист: каждый герой Мидгарда начинает Новичком и через испытание гильдии выбирает призвание. Требование ко всем сменам — освоить базовые навыки на Job Lv 9–10.",
+      "evolves_to": [
+        "swordman",
+        "mage",
+        "archer",
+        "acolyte",
+        "merchant",
+        "thief"
+      ],
+      "lore_status": "seed"
+    },
+    {
+      "id": "swordman",
+      "name": "Swordman",
+      "name_ru": "Мечник",
+      "tier": "first",
+      "branch_from": "novice",
+      "first_episode": "ep1",
+      "job_change_quest": "job_swordman",
+      "home_ru": "Swordman Association, Izlude",
+      "role_ru": "Лучший боец ближнего боя: много HP, широкий выбор оружия, сокрушающие удары",
+      "lore_ru": "Ассоциация мечников в Излюде ставит выше силы «дух» и упорство: посвящение — не бой, а трасса на выдержку. Мечник — щит и таран королевства.",
+      "evolves_to": [
+        "knight",
+        "crusader"
+      ],
+      "lore_status": "seed"
+    },
+    {
+      "id": "mage",
+      "name": "Mage",
+      "name_ru": "Маг",
+      "tier": "first",
+      "branch_from": "novice",
+      "first_episode": "ep1",
+      "job_change_quest": "job_mage",
+      "home_ru": "Mage Guild, Geffen",
+      "role_ru": "Заклинатель стихий; урон по площади и издалека",
+      "lore_ru": "Богемное братство Геффена: за развязным тоном — строгая дисциплина рецептур. Магия здесь ремесло знания, а не грубой силы; экзамен — сварить точный раствор.",
+      "evolves_to": [
+        "wizard",
+        "sage"
+      ],
+      "lore_status": "seed"
+    },
+    {
+      "id": "archer",
+      "name": "Archer",
+      "name_ru": "Лучник",
+      "tier": "first",
+      "branch_from": "novice",
+      "first_episode": "ep1",
+      "job_change_quest": "job_archer",
+      "home_ru": "Archer Village, Payon",
+      "role_ru": "Дальний бой; высокий урон стрелой, зависимость от боеприпасов",
+      "lore_ru": "Деревня лучников Пайона живёт лесом и предками: ценит концентрацию и терпение, а первый лук куёт из принесённой учеником древесины. Единство с природой прежде стрельбы.",
+      "evolves_to": [
+        "hunter",
+        "bard",
+        "dancer"
+      ],
+      "lore_status": "seed"
+    },
+    {
+      "id": "acolyte",
+      "name": "Acolyte",
+      "name_ru": "Аколит",
+      "tier": "first",
+      "branch_from": "novice",
+      "first_episode": "ep1",
+      "job_change_quest": "job_acolyte",
+      "home_ru": "Prontera Church (Церковь Одина)",
+      "role_ru": "Поддержка: лечение, баффы, изгнание нежити",
+      "lore_ru": "Слуга Церкви Одина. Путь начинается со смирения и покаяния-паломничества к отшельникам, а не с силы. Вера и служение людям — суть класса.",
+      "evolves_to": [
+        "priest",
+        "monk"
+      ],
+      "lore_status": "seed"
+    },
+    {
+      "id": "merchant",
+      "name": "Merchant",
+      "name_ru": "Торговец",
+      "tier": "first",
+      "branch_from": "novice",
+      "first_episode": "ep1",
+      "job_change_quest": "job_merchant",
+      "home_ru": "Merchant Guild, Alberta",
+      "role_ru": "Экономический класс: торговля, скидки, позже — крафт и сила",
+      "lore_ru": "Гильдия торговцев Альберты мечтает «контролировать 20% мировой экономики», но держит принципы: надёжность и честная доставка важнее наживы. Тебе доверяют деньги и товар.",
+      "evolves_to": [
+        "blacksmith",
+        "alchemist"
+      ],
+      "lore_status": "seed"
+    },
+    {
+      "id": "thief",
+      "name": "Thief",
+      "name_ru": "Вор",
+      "tier": "first",
+      "branch_from": "novice",
+      "first_episode": "ep1",
+      "job_change_quest": "job_thief",
+      "home_ru": "Thief Guild (подземелье Пирамид, Морок)",
+      "role_ru": "Ловкач: скорость, уклонение, скрытность, кражи",
+      "lore_ru": "Гильдия под Мороком живёт по правилу «воруй или голодай»: ценит не отвагу, а ловкость и выживание. Мрачноватый юмор и «заслужившие» кражи мишени — её лицо.",
+      "evolves_to": [
+        "assassin",
+        "rogue"
+      ],
+      "lore_status": "seed"
+    },
+    {
+      "id": "bard",
+      "name": "Bard",
+      "name_ru": "Бард",
+      "tier": "second",
+      "branch_from": "archer",
+      "first_episode": "",
+      "job_change_quest": "",
+      "home_ru": "Comodo (бродячий бард Lalo)",
+      "role_ru": "Песенная поддержка (мужская ветвь лучника): бафф-песни, контроль",
+      "lore_ru": "Через поэта Lalo профессия заявляет суть: «голос барда — его жизнь», а песня несёт людям и радость, и боевой дух. Квест сшивает Комодо и Люти.",
+      "evolves_to": [
+        "clown"
+      ],
+      "lore_status": "out-of-scope",
+      "scope_note_ru": "Класс 2-2 — добавлен в kRO после Ep 3 (вне scope Ep 1–3)."
+    },
+    {
+      "id": "dancer",
+      "name": "Dancer",
+      "name_ru": "Танцовщица",
+      "tier": "second",
+      "branch_from": "archer",
+      "first_episode": "",
+      "job_change_quest": "",
+      "home_ru": "Comodo Dance School",
+      "role_ru": "Песенно-танцевальная поддержка (женская ветвь лучника): дебаффы, контроль",
+      "lore_ru": "Отборная школа танца Комодо готовит артисток «танцев народов мира»; экзамен — выступление на сцене перед зрителями. Ремесло — это выход в свет ради славы.",
+      "evolves_to": [
+        "gypsy"
+      ],
+      "lore_status": "out-of-scope",
+      "scope_note_ru": "Класс 2-2 — добавлен в kRO после Ep 3 (вне scope Ep 1–3)."
+    },
+    {
+      "id": "knight",
+      "name": "Knight",
+      "name_ru": "Рыцарь",
+      "tier": "second",
+      "branch_from": "swordman",
+      "first_episode": "ep1",
+      "job_change_quest": "job_knight",
+      "home_ru": "Prontera Chivalry",
+      "role_ru": "Тяжёлый воин; верхом, копьё/двуручный меч",
+      "lore_ru": "",
+      "evolves_to": [
+        "lord_knight"
+      ],
+      "lore_status": "seed"
+    },
+    {
+      "id": "crusader",
+      "name": "Crusader",
+      "name_ru": "Крестоносец",
+      "tier": "second",
+      "branch_from": "swordman",
+      "first_episode": "",
+      "job_change_quest": "",
+      "home_ru": "Церковь/рыцарский орден (лор к сбору)",
+      "role_ru": "Святой воин-защитник; щит, священные удары",
+      "lore_ru": "",
+      "evolves_to": [
+        "paladin"
+      ],
+      "lore_status": "out-of-scope",
+      "scope_note_ru": "Класс 2-2 — добавлен в kRO после Ep 3 (вне scope Ep 1–3)."
+    },
+    {
+      "id": "wizard",
+      "name": "Wizard",
+      "name_ru": "Волшебник",
+      "tier": "second",
+      "branch_from": "mage",
+      "first_episode": "ep1",
+      "job_change_quest": "job_wizard",
+      "home_ru": "Geffen Tower",
+      "role_ru": "Мощная боевая магия по площади",
+      "lore_ru": "",
+      "evolves_to": [
+        "high_wizard"
+      ],
+      "lore_status": "seed"
+    },
+    {
+      "id": "sage",
+      "name": "Sage",
+      "name_ru": "Мудрец",
+      "tier": "second",
+      "branch_from": "mage",
+      "first_episode": "",
+      "job_change_quest": "",
+      "home_ru": "Sage Castle, Juno (лор к сбору)",
+      "role_ru": "Учёный маг: свойства стихий, поддержка",
+      "lore_ru": "",
+      "evolves_to": [
+        "professor"
+      ],
+      "lore_status": "out-of-scope",
+      "scope_note_ru": "Класс 2-2 — добавлен в kRO после Ep 3 (вне scope Ep 1–3)."
+    },
+    {
+      "id": "hunter",
+      "name": "Hunter",
+      "name_ru": "Охотник",
+      "tier": "second",
+      "branch_from": "archer",
+      "first_episode": "ep1",
+      "job_change_quest": "job_hunter",
+      "home_ru": "Hunter Guild, Payon Field",
+      "role_ru": "Стрелок с ловушками и соколом",
+      "lore_ru": "",
+      "evolves_to": [
+        "sniper"
+      ],
+      "lore_status": "seed"
+    },
+    {
+      "id": "priest",
+      "name": "Priest",
+      "name_ru": "Жрец",
+      "tier": "second",
+      "branch_from": "acolyte",
+      "first_episode": "ep1",
+      "job_change_quest": "job_priest",
+      "home_ru": "Prontera Sanctuary",
+      "role_ru": "Сильная поддержка и святая магия",
+      "lore_ru": "",
+      "evolves_to": [
+        "high_priest"
+      ],
+      "lore_status": "seed"
+    },
+    {
+      "id": "monk",
+      "name": "Monk",
+      "name_ru": "Монах",
+      "tier": "second",
+      "branch_from": "acolyte",
+      "first_episode": "",
+      "job_change_quest": "",
+      "home_ru": "St. Capitolina Abbey (лор к сбору)",
+      "role_ru": "Боевой послушник: комбо-удары",
+      "lore_ru": "",
+      "evolves_to": [
+        "champion"
+      ],
+      "lore_status": "out-of-scope",
+      "scope_note_ru": "Класс 2-2 — добавлен в kRO после Ep 3 (вне scope Ep 1–3)."
+    },
+    {
+      "id": "blacksmith",
+      "name": "Blacksmith",
+      "name_ru": "Кузнец",
+      "tier": "second",
+      "branch_from": "merchant",
+      "first_episode": "ep1",
+      "job_change_quest": "job_blacksmith",
+      "home_ru": "Кузнечная гильдия",
+      "role_ru": "Ковка снаряжения, сильный ближний бой",
+      "lore_ru": "",
+      "evolves_to": [
+        "whitesmith"
+      ],
+      "lore_status": "seed"
+    },
+    {
+      "id": "alchemist",
+      "name": "Alchemist",
+      "name_ru": "Алхимик",
+      "tier": "second",
+      "branch_from": "merchant",
+      "first_episode": "",
+      "job_change_quest": "",
+      "home_ru": "Al De Baran (Alchemist Union, лор к сбору)",
+      "role_ru": "Зелья, гомункулы, химический урон",
+      "lore_ru": "",
+      "evolves_to": [
+        "creator"
+      ],
+      "lore_status": "out-of-scope",
+      "scope_note_ru": "Класс 2-2 — добавлен в kRO после Ep 3 (вне scope Ep 1–3)."
+    },
+    {
+      "id": "assassin",
+      "name": "Assassin",
+      "name_ru": "Ассасин",
+      "tier": "second",
+      "branch_from": "thief",
+      "first_episode": "ep1",
+      "job_change_quest": "job_assassin",
+      "home_ru": "Assassin Guild (пустыня Морока, лор к сбору)",
+      "role_ru": "Скрытный убийца: катары, яды",
+      "lore_ru": "",
+      "evolves_to": [
+        "assassin_cross"
+      ],
+      "lore_status": "seed"
+    },
+    {
+      "id": "rogue",
+      "name": "Rogue",
+      "name_ru": "Разбойник",
+      "tier": "second",
+      "branch_from": "thief",
+      "first_episode": "",
+      "job_change_quest": "",
+      "home_ru": "Rogue Guild (лор к сбору)",
+      "role_ru": "Вор-универсал: кражи, копирование навыков",
+      "lore_ru": "",
+      "evolves_to": [
+        "stalker"
+      ],
+      "lore_status": "out-of-scope",
+      "scope_note_ru": "Класс 2-2 — добавлен в kRO после Ep 3 (вне scope Ep 1–3)."
+    }
+  ]
+}

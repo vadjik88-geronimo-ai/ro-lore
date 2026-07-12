@@ -1,0 +1,874 @@
+<title>RO — дерево квестов (зависимости, Ep 1–3)</title>
+<style>
+  :root{
+    --bg:#F1EBDD; --bg-2:#E7DEC9; --bg-3:#EDE6D5;
+    --ink:#23190E; --ink-soft:#5B5140;
+    --gold:#9A6C1E; --gold-2:#B98A2B; --aurora:#276F6A; --ember:#A5361F;
+    --line:rgba(35,25,14,.14); --line-2:rgba(35,25,14,.08);
+    --edge:rgba(154,108,30,.55);
+    --shadow:0 1px 2px rgba(35,25,14,.06),0 10px 30px rgba(35,25,14,.07);
+    --font-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+    --font-body:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --font-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  @media (prefers-color-scheme: dark){:root{
+    --bg:#0B0F19; --bg-2:#131A28; --bg-3:#101622;
+    --ink:#ECE5D4; --ink-soft:#9E9884;
+    --gold:#E1B24C; --gold-2:#C99A38; --aurora:#63BCB3; --ember:#E27C60;
+    --line:rgba(225,178,76,.16); --line-2:rgba(225,178,76,.08);
+    --edge:rgba(225,178,76,.5);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 44px rgba(0,0,0,.5);
+  }}
+  :root[data-theme="light"]{
+    --bg:#F1EBDD;--bg-2:#E7DEC9;--bg-3:#EDE6D5;--ink:#23190E;--ink-soft:#5B5140;
+    --gold:#9A6C1E;--gold-2:#B98A2B;--aurora:#276F6A;--ember:#A5361F;
+    --line:rgba(35,25,14,.14);--line-2:rgba(35,25,14,.08);--edge:rgba(154,108,30,.55);
+    --shadow:0 1px 2px rgba(35,25,14,.06),0 10px 30px rgba(35,25,14,.07);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0B0F19;--bg-2:#131A28;--bg-3:#101622;--ink:#ECE5D4;--ink-soft:#9E9884;
+    --gold:#E1B24C;--gold-2:#C99A38;--aurora:#63BCB3;--ember:#E27C60;
+    --line:rgba(225,178,76,.16);--line-2:rgba(225,178,76,.08);--edge:rgba(225,178,76,.5);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 44px rgba(0,0,0,.5);
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.6;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  ::selection{background:color-mix(in srgb,var(--gold) 34%,transparent)}
+  a{color:var(--aurora)}
+  .skip{position:absolute;left:-999px;top:0;background:var(--gold);color:#111;padding:.6em 1em;z-index:100}
+  .skip:focus{left:0}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,44px) 60px}
+  header.hero{position:relative;overflow:hidden;margin:0 clamp(-16px,-4vw,-44px) 0;
+    padding:clamp(34px,6vw,64px) clamp(16px,4vw,44px) clamp(22px,3vw,32px);border-bottom:1px solid var(--line);
+    background:radial-gradient(120% 140% at 85% -20%,color-mix(in srgb,var(--aurora) 15%,transparent),transparent 60%),
+      radial-gradient(90% 130% at 4% 0%,color-mix(in srgb,var(--gold) 12%,transparent),transparent 55%),var(--bg-3)}
+  .kicker{font-family:var(--font-ui);font-weight:700;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+  h1{font-family:var(--font-display);font-weight:700;letter-spacing:-.015em;line-height:1.05;
+    font-size:clamp(1.8rem,4.4vw,2.8rem);margin:.28em 0 .3em;text-wrap:balance;max-width:22ch}
+  h1 .accent{color:var(--gold)}
+  .sub{font-size:clamp(1rem,1.9vw,1.14rem);color:var(--ink-soft);max-width:66ch;margin:0}
+  .note{margin-top:18px;font-family:var(--font-ui);font-size:.8rem;color:var(--ink-soft);max-width:70ch;
+    border-left:3px solid var(--aurora);padding:.5em 0 .5em 1em;
+    background:linear-gradient(90deg,color-mix(in srgb,var(--aurora) 8%,transparent),transparent)}
+  .kin{display:inline-block;margin-top:12px;margin-right:16px;color:var(--aurora);text-decoration:none;font-family:var(--font-ui);font-size:.8rem;border-bottom:1px solid transparent}
+  .kin:hover{border-bottom-color:var(--aurora)}
+
+  .toolbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);margin:0 clamp(-16px,-4vw,-44px);padding:12px clamp(16px,4vw,44px);
+    display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+  .filterset{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .cap{font-family:var(--font-ui);font-weight:700;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft)}
+  .chip{font-family:var(--font-ui);font-size:.8rem;background:var(--bg-2);color:var(--ink-soft);border:1px solid var(--line);
+    border-radius:20px;padding:.35em .9em;cursor:pointer;transition:.15s;font-weight:600}
+  .chip:hover{color:var(--ink);border-color:var(--gold)}
+  .chip.on{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--ink);border-color:var(--gold)}
+  .legend{margin-left:auto;display:flex;gap:14px;font-family:var(--font-ui);font-size:.74rem;color:var(--ink-soft);flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:.4em}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .dot.story{background:var(--gold)} .dot.side{background:var(--aurora)} .dot.access{background:var(--ember)}
+  .themebtn{font-family:var(--font-ui);font-size:.74rem;background:transparent;color:var(--ink-soft);
+    border:1px solid var(--line);border-radius:20px;padding:.4em 1em;cursor:pointer}
+  .themebtn:hover{color:var(--ink);border-color:var(--gold)}
+  .chip:focus-visible,.themebtn:focus-visible,.node:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  .resultcap{font-family:var(--font-ui);font-size:.76rem;color:var(--ink-soft);margin:22px 0 8px}
+
+  /* graph */
+  .graph{overflow-x:auto;padding:14px 4px 24px}
+  .levels{position:relative;display:flex;gap:clamp(48px,7vw,86px);align-items:flex-start;min-width:min-content}
+  svg.edges{position:absolute;inset:0;overflow:visible;pointer-events:none;z-index:0}
+  svg.edges path{fill:none;stroke:var(--edge);stroke-width:2}
+  svg.edges circle{fill:var(--edge)}
+  .level{position:relative;z-index:1;display:flex;flex-direction:column;gap:16px;width:248px;flex:0 0 auto}
+  .lvlcap{font-family:var(--font-ui);font-weight:700;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--gold);display:flex;align-items:center;gap:.5em;margin-bottom:2px}
+  .lvlcap .n{font-family:var(--font-mono);color:var(--ink-soft)}
+  .lvlcap.sub{color:var(--ink-soft)} .lvlcap.sub .n{color:var(--gold)}
+
+  .node{background:var(--bg-2);border:1px solid var(--line);border-left:3px solid var(--aurora);border-radius:12px;
+    padding:12px 14px;box-shadow:var(--shadow);cursor:default;transition:.15s;position:relative}
+  .node:hover{transform:translateY(-1px);border-color:var(--gold)}
+  .node.c-story{border-left-color:var(--gold)} .node.c-access{border-left-color:var(--ember)} .node.c-side{border-left-color:var(--aurora)}
+  .node .nh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .node h4{font-family:var(--font-display);font-weight:700;font-size:1rem;line-height:1.16;margin:0;text-wrap:balance}
+  .node .lat{display:block;font-family:var(--font-ui);font-weight:600;font-size:.66rem;color:var(--ink-soft);margin-top:.2em;letter-spacing:.01em}
+  .node .ess{font-family:var(--font-ui);font-size:.8rem;color:var(--ink-soft);margin:.5em 0 0;line-height:1.45}
+  .node .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:.6em}
+  .badge{font-family:var(--font-ui);font-weight:700;font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;
+    border-radius:6px;padding:.18em .5em;border:1px solid var(--line);white-space:nowrap}
+  .b-gold{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+  .b-aurora{color:var(--aurora);border-color:color-mix(in srgb,var(--aurora) 45%,var(--line))}
+  .b-ember{color:var(--ember);border-color:color-mix(in srgb,var(--ember) 45%,var(--line))}
+  .epbadge{font-family:var(--font-mono);font-size:.66rem;color:var(--ink-soft);border:1px solid var(--line);border-radius:20px;padding:.12em .55em}
+  .req{font-family:var(--font-ui);font-size:.7rem;color:var(--ink-soft);margin:.5em 0 0}
+  .req b{color:var(--gold)}
+  .node.hl{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),var(--shadow)}
+  .node.dim{opacity:.4}
+
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--font-ui);
+    font-size:.74rem;color:var(--ink-soft);line-height:1.6}
+  @media (prefers-reduced-motion:reduce){.node{transition:none}}
+</style>
+
+<a class="skip" href="#graph">К дереву</a>
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker">RO Codex · Зависимости</div>
+    <h1>Дерево <span class="accent">квестов</span></h1>
+    <p class="sub">Сюжетные и побочные квесты Ragnarok Online, связанные по предусловиям (prerequisites): что нужно пройти раньше, чтобы открылся следующий квест. Профессии исключены.</p>
+    <p class="note">Ранние эпизоды (1–3) на предусловия бедны: почти все побочки самостоятельны, поэтому дерево пока «широкое и мелкое». Настоящих цепочек всего несколько — они и показывают саму механику зависимости. С поздними эпизодами (Rachel, The Sign, Новый Свет) дерево станет глубоким.</p>
+    <a class="kin" href="https://claude.ai/code/artifact/784aef6f-a173-4858-a2fe-fc9068f029e2">🗃 База каталога →</a>
+    <a class="kin" href="https://claude.ai/code/artifact/00290356-c424-4df9-91fa-4b60e1ad6a8e">📜 Прохождение →</a>
+  </header>
+
+  <div class="toolbar">
+    <div class="filterset"><span class="cap">Эпизод</span><div id="epchips" class="filterset"></div></div>
+    <div class="legend">
+      <span><i class="dot access"></i>доступ</span>
+      <span><i class="dot side"></i>побочный</span>
+      <span><i class="dot story"></i>сюжетный</span>
+    </div>
+    <button class="themebtn" id="themebtn" type="button">◐ Тема</button>
+  </div>
+
+  <p class="resultcap" id="resultcap"></p>
+  <div class="graph" id="graph"><div class="levels" id="levels"></div></div>
+
+  <footer>
+    <b>Данные:</b> сущность «квесты» каталога (поля <span style="font-family:var(--font-mono)">category</span>, <span style="font-family:var(--font-mono)">prerequisites</span>). Сюжетные/побочные квесты заземлены на скрипты rAthena (quests_prontera/payon/morocc/geffen/alberta/lutie/comodo). Профессиональные квесты в дерево не включены.
+  </footer>
+</div>
+
+<script type="application/json" id="db">
+{
+"episodes": [
+{
+"id": "ep1",
+"number": "1.0",
+"name": "Start of the Adventure",
+"name_ru": "Начало приключения",
+"theme_ru": "Королевство Рун-Мидгартс",
+"date_kro": "2002-08-03",
+"era_ru": "Запуск (вобрал альфу и бета 1–2)",
+"summary_ru": "Коммерческий запуск Ragnarok Online. Открывается ядро мира — королевство Рун-Мидгартс с шестью городами, базовой системой профессий и первыми подземельями. Сюжета как цепочки квестов почти нет: игрок сам исследует мир, качается и меняет профессию. Лор задаётся фоном (основание королевства, Церковь Одина), а не квестами.",
+"adds": {
+"towns": [
+"prontera",
+"morocc_town",
+"geffen",
+"payon",
+"alberta",
+"izlude",
+"aldebaran"
+],
+"dungeons": [
+"culvert",
+"byalan",
+"geffen_dun",
+"payon_cave",
+"sphinx",
+"sunken_ship",
+"ant_hell",
+"glast_heim",
+"clock_tower",
+"mjolnir"
+],
+"classes_ru": [
+"Novice (Новичок) — стартовый класс",
+"Первые профессии (1-1): Swordman, Mage, Archer, Acolyte, Merchant, Thief",
+"Вторые профессии (2-1, добавлены в Beta 2): Knight, Priest, Wizard, Blacksmith, Hunter, Assassin",
+"Профессии 2-2 (Crusader, Monk, Sage, Alchemist, Rogue, Bard, Dancer) — добавлены ПОЗЖЕ Ep 3, вне scope"
+],
+"mechanics_ru": [
+"Система профессий: смена класса через гильдейские квесты, раздельный Base/Job level",
+"Kafra Corporation: хранилище, точка сохранения, платный телепорт",
+"Карты экипировки (equipment cards) — из монстров, вставляются в снаряжение (бета 2)",
+"PvP-комнаты (бета 2)",
+"Партии, базовая торговля, магазины-лотки"
+],
+"quests": [
+"job_swordman",
+"job_mage",
+"job_archer",
+"job_acolyte",
+"job_merchant",
+"job_thief",
+"side_culvert_register",
+"access_culvert",
+"side_prontera_phd",
+"side_payon_granny",
+"side_payon_earmuffs",
+"side_morocc_stoppost",
+"side_geffen_welding",
+"side_alberta_doll",
+"job_knight",
+"job_priest",
+"job_wizard",
+"job_blacksmith",
+"job_hunter",
+"job_assassin"
+],
+"characters": [
+"tristan3",
+"kafra_corp"
+]
+}
+},
+{
+"id": "ep2",
+"number": "2.0",
+"name": "Lutie",
+"name_ru": "Люти",
+"theme_ru": "Рождественский город и Фабрика игрушек",
+"date_kro": "2002-12-17",
+"era_ru": "Первый сезонный контент",
+"summary_ru": "Первый праздничный апдейт: на дальнем севере, за снегами, появляется город вечного Рождества Люти. Сюда попадают из Al De Baran через NPC Mr. Claus (бесплатный телепорт). Над городом нависает заброшенная Фабрика игрушек — первое подземелье с сюжетным подтекстом: её основатель загадочно умер, а созданная им «последняя кукла» обрела человеческие чувства и, по слухам, убила создателя. Фабрика заброшена и заселена ожившими игрушками.",
+"adds": {
+"towns": [
+"lutie"
+],
+"dungeons": [
+"toy_factory"
+],
+"classes_ru": [],
+"mechanics_ru": [
+"Модель сезонного/праздничного контента (Рождество) — первый тематический город и ивент",
+"Бесплатный телепорт-хаб через NPC (Mr. Claus в Al De Baran)"
+],
+"quests": [
+"access_lutie",
+"side_titicupe"
+],
+"characters": [
+"mr_claus",
+"santa_claus",
+"toy_founder",
+"last_doll",
+"stormy_knight",
+"titicupe"
+]
+}
+},
+{
+"id": "ep3",
+"number": "3.0",
+"name": "Comodo",
+"name_ru": "Комодо",
+"theme_ru": "Город азарта и телепорт-сеть Kafra",
+"date_kro": "2003-02-04",
+"era_ru": "Расширение сервисов и карты",
+"summary_ru": "На самом южном мысу королевства открывается Комодо — «город азарта»: пляжный курорт с огнями, карнавалом и игорными домами, аналог Лас-Вегаса в мире RO. Здесь расположен второй штаб Kafra Corporation, и именно с этого патча платная телепорт-сеть Kafra связывает города королевства. Комодо — дом профессий Bard и Dancer (их смена класса проходит тут). По лору место когда-то было прибежищем зла под властью ведьмы Мелопсум, побеждённой в «Войне ведьмы».",
+"adds": {
+"towns": [
+"comodo"
+],
+"dungeons": [
+"comodo_fields"
+],
+"classes_ru": [
+"Комодо — будущий хаб профессий Bard/Dancer (сами классы 2-2 включены позже Ep 3)"
+],
+"mechanics_ru": [
+"Kafra Teleport Service: платная телепорт-сеть между городами (главная механика патча)",
+"Азартные игры: обмен и «прокрутка» 3-каратных бриллиантов у Kachua ради случайной экипировки",
+"Пляжные поля вокруг Комодо (Kokomo/побережья) как новые зоны фарма"
+],
+"quests": [
+"access_comodo",
+"side_comodo_camp"
+],
+"characters": [
+"kafra_corp",
+"kachua",
+"melopsum"
+]
+}
+}
+],
+"quests": [
+{
+"id": "job_swordman",
+"name": "Swordman Job Change",
+"name_ru": "Смена профессии: Swordman",
+"type": "job",
+"episode": "ep1",
+"location": "izlude",
+"profession": "swordman",
+"giver_ru": "Swordman Association (Izlude)",
+"summary_ru": "Глава Ассоциации мечников проверяет не силу удара, а дух и упорство — трасса на время.",
+"who_ru": "Глава Ассоциации мечников — громогласный энтузиаст, влюблённый в профессию; Test Hall Staff — инструктор в зале испытаний, играющий роль ободряющего тренера; офицер Mae, отсылающая результат в Job Department.",
+"premise_ru": "Новичок приходит в Ассоциацию мечников в Излюде и заявляет, что хочет взять в руки меч. Глава встречает его с распростёртыми объятиями: «Welcome to the Swordman Association!»",
+"conversation_ru": "Сначала глава упоённо расхваливает ремесло. Если спросить «а что такое мечник?», он с гордостью перечисляет три причины, почему мечник — лучший боец ближнего боя: больше HP, шире выбор оружия и «сокрушающие физические удары», и заключает: «being a Swordman is the best job ever!». Но тут же остужает: одного желания мало — нужно доказать «physical strength and spirit». Он направляет в зал испытаний к Test Manager. Там инструктор успокаивает: «Try to relax and do your best. This course isn't so difficult», а если герой срывается — не даёт унывать: «Don't ever give up!», «Bravo! Go for it again!». Само испытание — пройти три трассы и добраться до финального чекпоинта за 10 минут; местами можно провалиться в случайный подземный участок, но трасса устроена так, чтобы выбраться (теряешь лишь время). Вернувшись победителем, герой слышит: «Congratulations! Now you are fully qualified to be a real Swordman!»",
+"meaning_ru": "Мечника делает не мощь удара, а стойкость духа и упорство под тиканье часов: экзамен нарочно без боя — он про волю не сдаваться. Отсюда и звание «представителя Ассоциации», и дорога к Knight и Crusader.",
+"category": "job",
+"prerequisites": [],
+"has_dialogue": true
+},
+{
+"id": "job_mage",
+"name": "Mage Job Change",
+"name_ru": "Смена профессии: Mage",
+"type": "job",
+"episode": "ep1",
+"location": "geffen",
+"profession": "mage",
+"giver_ru": "Mage Guild (Geffen)",
+"summary_ru": "Развязный гильдиец Геффена задаёт рецепт, а сварить раствор помогает ворчливая говорящая машина.",
+"who_ru": "Mage Guildsman — ленивый балагур и флиртующий весельчак, но за шутками строгий экзаменатор; Mixing Machine — говорящий алхимический аппарат с собственным «характером»; Guide Book — справочник рецептов гильдии.",
+"premise_ru": "Новичок заходит в северо-западный дом Геффена — Гильдию магов. Гильдиец встречает панибратски: «Yo. What's up?», отпускает шуточки (девушкам — и вовсе комплименты), но переходит к делу.",
+"conversation_ru": "Он даёт подписать заявление и объявляет экзамен без всяких подсказок в лоб: «сделай мне Mixed Solution No. N и принеси». Что входит в раствор — ищи сам в Guide Book гильдии («сначала посмотри, что нужно»), а смешивать — в машине посреди комнаты. Сама Mixing Machine ведёт себя как отдельный персонаж: строго напоминает, что она «property of the Geffen Mage Guild», просит выбрать растворитель (Payon Solution или Morocc Solution), заложить реагенты (Jellopy, Fluff, Milk) и раздражённо бракует ошибки: «Insufficient... Process Halted». Принеся верный раствор, герой слышит: «For a beginner's attempt, this is really good... You are now a Mage!» — и шутливое «Welcome to My World~ (это, мол, цитата из известного фильма)», «теперь мы коллеги, давай дружить».",
+"meaning_ru": "Магия в Геффене — ремесло знания и точности: маг доказывает не силу, а умение читать справочник, добывать реагенты и в точности соблюсти рецептуру. Богемно-несерьёзный тон гильдии лишь оболочка строгой дисциплины формул, из которой вырастают Wizard и Sage.",
+"category": "job",
+"prerequisites": [],
+"has_dialogue": true
+},
+{
+"id": "job_archer",
+"name": "Archer Job Change",
+"name_ru": "Смена профессии: Archer",
+"type": "job",
+"episode": "ep1",
+"location": "payon",
+"profession": "archer",
+"giver_ru": "Archer Guildsman (Archer Village, Payon)",
+"summary_ru": "Гильдмастер лучников ценит терпение и концентрацию, а из принесённого дерева гильдия куёт твой первый лук.",
+"who_ru": "Archer Guildsman — вежливый профессионал деревни лучников; за кадром — «Bow Production Department», цех гильдии, где делают луки.",
+"premise_ru": "Новичок приходит в дом гильдии в деревне лучников (Archer Village над Пайоном). Гильдмастер учтив: «Good day. How may I help you?» — и даёт заполнить заявление.",
+"conversation_ru": "На вопрос о требованиях он объясняет саму суть ремесла: «лучнику нужны предельная концентрация и реакция, поэтому нетерпеливых мы не берём». Задание — принести «Trunks» (брёвна) четырёх сортов разного качества с деревьев-монстров Willow; их оценивают по «сортам» (нужно набрать не меньше 25 из 40). И тут же раскрывается, зачем это: древесина идёт на изготовление лука — её отправляют в цех гильдии. Приняв брёвна, гильдмастер хвалит по набранным очкам и вручает свежесделанный лук со стрелами: «твой лук прибыл из цеха, держи!», и напутствует: «Hunt with pride, knowing you were trained by one of the best!»",
+"meaning_ru": "Лучник начинается со знания леса, терпения и хладнокровия, а не со стрельбы по врагу. Принесённое дерево буквально становится твоим первым луком — гильдия и учит, и снаряжает. Дальше открываются Hunter, а в Комодо — Bard и Dancer.",
+"category": "job",
+"prerequisites": [],
+"has_dialogue": true
+},
+{
+"id": "job_acolyte",
+"name": "Acolyte Job Change",
+"name_ru": "Смена профессии: Acolyte",
+"type": "job",
+"episode": "ep1",
+"location": "prontera",
+"profession": "acolyte",
+"giver_ru": "Father Mareusis (Prontera Church)",
+"summary_ru": "Отец Мареусис отправляет на покаяние-паломничество к трём отшельникам с очень разными характерами.",
+"who_ru": "Father Mareusis — благочестивый наставник Церкви Пронтеры; трое аскетов-отшельников: Father Rubalkabara (кроткий старик среди опасных руин), Mother Mathilda (по-матерински тёплая, у Морока), Father Yosuke (грубоватый, зовёт «kid», у моста к СЗ от Пронтеры).",
+"premise_ru": "Новичок приходит в Церковь Пронтеры. Отец Мареусис встречает вопросом: «What is it that you seek?» — и, услышав о желании служить, серьёзно уточняет: «Do you truly wish to become a servant of God?»",
+"conversation_ru": "Мареусис объясняет: перед служением нужно пройти «покаяние» — «You must do penance before you can become a servant of God». Но покаяние здесь — это паломничество: он наугад посылает к одному из трёх отшельников в глуши и благословляет «May the grace of God light your path». У аскетов героя ждут не задачи, а разговоры и характеры. Рубалкабара, кроткий старик среди смертельно опасных руин, смущённо отнекивается от роли учителя: «lessons may come from the places you'd least expect. God loves to teach his children in strange ways» — и шлёт в Церковь весть почтовым голубем. Матильда привечает по-матерински и молится, чтобы ты скорее стал аколитом. Йосуке краток и груб: «Not bad, not bad. You withstood the penance trial pretty well... now go back and finish becoming an Acolyte, kid». Само «испытание» — это и есть тяжёлый, опасный путь к отшельнику. Вернувшись, герой слышит напутствие Мареусиса: служи Богу, помогая другим, и «in chaos and times of difficulty, face your hardships with unwavering faith».",
+"meaning_ru": "Аколита делает не сила, а смирение, вера и готовность идти к людям. Испытание — дорога и послушание, а отшельники учат, что урок приходит оттуда, откуда не ждёшь. На этом фундаменте стоят Priest и Monk.",
+"category": "job",
+"prerequisites": [],
+"has_dialogue": true
+},
+{
+"id": "job_merchant",
+"name": "Merchant Job Change",
+"name_ru": "Смена профессии: Merchant",
+"type": "job",
+"episode": "ep1",
+"location": "alberta",
+"profession": "merchant",
+"giver_ru": "Chief Mahnsoo (Merchant Guild, Alberta)",
+"summary_ru": "Шеф Мансу мечтает о 20% мировой экономики, экзаменует доставкой и просит передать весточку любимой Blossom.",
+"who_ru": "Chief Mahnsoo — глава Гильдии торговцев, комично одержим деньгами, но с принципами; завскладом, выдающий посылку по номеру; Kafra Blossom — адресат доставки и тайная симпатия Мансу.",
+"premise_ru": "Новичок входит в Гильдию торговцев в Альберте. Мансу деловито интересуется: «что привело в Ассоциацию торговцев?» — и, узнав о желании, выкладывает условия.",
+"conversation_ru": "Мансу сразу задаёт этику профессии: «мы не просто деляги — у нас есть стандарты»; торговцы «ненавидят двуличных — это плохо для бизнеса», а тех, кто наживается, задирая цену, зовёт «худшими». И честно мечтает: «Our goal is to control 20% of the world's income!» — со смешком добавляя, что вообще-то они «просто рады заработать кучу денег». Экзамен подчёркнуто деловой: заплатить членский взнос 1000z (можно 500 сейчас и 500 после — «хотя дробить платёж не по-торговански»), забрать на складе посылку по серийному номеру и доставить названному адресату (Kafra Blossom у бывшей Ассоциации мечников в Пронтере / Гильдия магов Геффена / красильщик Java Dullihan в Мороке / остров Byalan). Есть и личная нотка: Мансу тоскует по «my lovely Blossom» и просит заодно передать ей весточку. Доставив товар и квитанцию, герой возвращается — довольный Мансу приплачивает за переданное Blossom послание и поздравляет: «hope that you will play an active part in Rune-Midgarts' economy».",
+"meaning_ru": "Торговца делает надёжность: тебе доверяют деньги, товар и репутацию — и ты обязан довезти всё в точности. Взнос, серийный номер и честная доставка — проверка ответственности, а комичный роман Мансу и Blossom очеловечивает гильдию. Отсюда растут Blacksmith и Alchemist.",
+"category": "job",
+"prerequisites": [],
+"has_dialogue": true
+},
+{
+"id": "job_thief",
+"name": "Thief Job Change",
+"name_ru": "Смена профессии: Thief",
+"type": "job",
+"episode": "ep1",
+"location": "morocc_town",
+"profession": "thief",
+"giver_ru": "Thief Guide / Comrade Brad (Morocc Pyramid)",
+"summary_ru": "Циничная гильдия под Мороком («воруй или голодай») отправляет обчистить ферму «заслужившего» торговца.",
+"who_ru": "Thief Guide — ушлый, циничный проводник гильдии; Comrade и Brad — проверяющий «товарищ» и Брэд из «отдела кадров»; Mr. Irrelevant — чудаковатый сторож у чёрного хода на ферму.",
+"premise_ru": "Новичок спускается в «крысиную нору» — тайную комнату в подземелье Пирамид под Мороком. Проводник встречает недоверчиво: «What brings you down here to this rathole?»",
+"conversation_ru": "Гильдия сразу отваживает благонравных: проводник хмыкает, что «being a Thief isn't all what it's cracked up to be», а на вопрос, почему сам стал вором, роняет без пафоса: «I had no choice at the time. It was either steal or starve». Он «сверяется с твоим Felony Record», решает, что ты годишься, и выдаёт задание — обчистить ферму: «Don't worry, the guy who owns the farm deserves to be robbed» (это Shibu, «худший по характеру торговец в Мороке»). Собрать нужно Orange Net (по 3 очка) и Orange Gooey (по 1) грибы — всего 25; грядки стерегут монстры. К чёрному ходу проводит Mr. Irrelevant — чудак, зазывающий в гильдию на «our selfish cause» и подшучивающий: «Gimme your money. ...Kidding, I'm off the clock». Набрав очки, герой идёт к Comrade — тот с абсурдной псевдо-«математикой» подсчитывает баллы и объявляет: «You have passed the official Thief Test. You are now one of us», с суровой присягой: «be an honorable representative of the Thief's Guild. If you bring disgrace to our guild, you will be killed». Тут же встревает Брэд: «Welcome to the Guild, comrade! I'm Brad, in charge of human resources» — и суёт новичку денежную подъёмную.",
+"meaning_ru": "Вор доказывает не отвагу, а ловкость, нахальство и умение выжить: «воруй или голодай» — прямая мораль гильдии под Мороком, где даже мишень нарочно выбрана «заслужившей» кражу. Мрачноватый юмор (нелепый подсчёт, «отдел кадров», выход с фермы только через смерть) задаёт тон Assassin и Rogue.",
+"category": "job",
+"prerequisites": [],
+"has_dialogue": true
+},
+{
+"id": "access_lutie",
+"name": "Reaching Lutie",
+"name_ru": "Дорога в Люти",
+"type": "access",
+"episode": "ep2",
+"location": "aldebaran",
+"profession": "",
+"giver_ru": "Mr. Claus (Al De Baran)",
+"summary_ru": "Единственный вход в город вечного Рождества — через доброго проводника Mr. Claus.",
+"who_ru": "Mr. Claus — приветливый проводник в северо-восточном углу Al De Baran, открывающий дорогу в праздничный анклав.",
+"premise_ru": "Люти спрятан за северными снегами, вне обычной географии королевства; попасть туда самому нельзя.",
+"conversation_ru": "Игрок находит в Al De Baran Mr. Claus, тот радушно предлагает перенести гостя на поля Люти — и бесплатно телепортирует к воротам города вечного Рождества.",
+"meaning_ru": "Закрытый вход через единственного доброго проводника подчёркивает «сказочную» отдельность Люти: это не завоёванная земля, а подарок, в который тебя впускают.",
+"category": "access",
+"prerequisites": [],
+"has_dialogue": true
+},
+{
+"id": "access_comodo",
+"name": "Reaching Comodo",
+"name_ru": "Дорога в Комодо",
+"type": "access",
+"episode": "ep3",
+"location": "comodo",
+"profession": "",
+"giver_ru": "Сотрудница Kafra",
+"summary_ru": "Южный курорт открывается новой платной телепорт-сетью Kafra — витриной эпизода.",
+"who_ru": "Сотрудница Kafra Corporation, предлагающая платную переброску на дальний юг.",
+"premise_ru": "Комодо лежит на самом южном мысу, далеко от центра; эпизод как раз вводит платный телепорт Kafra, чтобы связать королевство.",
+"conversation_ru": "Игрок подходит к сотруднице Kafra (например, в Пронтере), выбирает платный маршрут до Комодо и, оплатив, оказывается на курорте — так эпизод демонстрирует новую услугу.",
+"meaning_ru": "Kafra превращает расстояния в услугу: Комодо — витрина новой связности мира, где удобство и деньги идут рука об руку.",
+"category": "access",
+"prerequisites": [],
+"has_dialogue": true
+},
+{
+"id": "side_culvert_register",
+"name": "Culvert Campaign Registration",
+"name_ru": "Запись в «Кампанию каналов»",
+"type": "side",
+"category": "side",
+"episode": "ep1",
+"location": "prontera",
+"profession": "",
+"prerequisites": [],
+"giver_ru": "Culvert Registrar (Prontera)",
+"summary_ru": "Записаться волонтёром Culvert Campaign — пропуск в каналы под Пронтерой.",
+"who_ru": "Culvert Registrar — распорядитель городской «кампании по очистке каналов» на северо-западе Пронтеры (направление «11 часов»).",
+"premise_ru": "Каналы под столицей кишат нечистью, и город набирает волонтёров на их расчистку. Просто так внутрь не пускают.",
+"conversation_ru": "Регистратор записывает героя в волонтёры Culvert Campaign — только со статусом волонтёра страж у входа (Culvert Guardian) откроет спуск в каналы.",
+"meaning_ru": "Первая в игре «пропускная» цепочка: сначала оформить право, потом получить доступ. Мелочь, но это уже настоящая зависимость квестов.",
+"sources_note": "quests_prontera.txt: Culvert Guardian / Culvert Registrar",
+"has_dialogue": true
+},
+{
+"id": "access_culvert",
+"name": "Entering Prontera Culvert",
+"name_ru": "Вход в каналы Пронтеры",
+"type": "access",
+"category": "access",
+"episode": "ep1",
+"location": "culvert",
+"profession": "",
+"prerequisites": [
+"side_culvert_register"
+],
+"giver_ru": "Culvert Guardian (Prontera)",
+"summary_ru": "Страж пускает в каналы только записанных волонтёров кампании.",
+"who_ru": "Culvert Guardian — страж у входа в каналы на поле Пронтеры.",
+"premise_ru": "Получив статус волонтёра, герой приходит к стражу спуска.",
+"conversation_ru": "«Ah, you're one of our volunteers. This is the entrance of the Prontera Culvert» — страж узнаёт волонтёра и открывает спуск; посторонних заворачивает к регистратору.",
+"meaning_ru": "Замыкает цепочку доступа к первому подземелью столицы: право → вход.",
+"has_dialogue": true
+},
+{
+"id": "side_prontera_phd",
+"name": "The Teacher's Flowers (Ph.D Hat)",
+"name_ru": "Цветы Учителя (Ph.D Hat)",
+"type": "side",
+"category": "side",
+"episode": "ep1",
+"location": "prontera",
+"profession": "",
+"prerequisites": [],
+"giver_ru": "Teacher (Prontera)",
+"summary_ru": "Принести учёному Учителю четыре вида цветов ради шляпы Ph.D.",
+"who_ru": "Teacher — пожилой учёный в Пронтере, коллекционер и педант.",
+"premise_ru": "Учитель разыскивает четыре определённых вида цветов и обещает за них «precious item».",
+"conversation_ru": "Увидев цветы в руках героя, Учитель радуется: «those are definitely the 4 kinds of Flowers I was looking for!» — и в благодарность вручает свою реликвию (шляпу Ph.D).",
+"meaning_ru": "Тихая академическая виньетка Пронтеры: знание и коллекционирование как ценность города-столицы.",
+"has_dialogue": true
+},
+{
+"id": "side_payon_granny",
+"name": "Granny's Festival Clothes",
+"name_ru": "Праздничные одежды Бабушки",
+"type": "side",
+"category": "side",
+"episode": "ep1",
+"location": "payon",
+"profession": "",
+"prerequisites": [],
+"giver_ru": "Granny (Payon)",
+"summary_ru": "Помочь бывшей актрисе сшить внукам праздничную одежду — в благодарность реликвия.",
+"who_ru": "Granny — старушка из Пайона, в юности популярная актриса бродячей труппы.",
+"premise_ru": "К празднику Бабушка хочет сшить одежду внукам и просит принести ей ткань (4 Skirt of Virgin).",
+"conversation_ru": "Получив ткань «for Kitty Cutty», растроганная Бабушка вспоминает молодость в театре и дарит свадебный подарок актёрских друзей, что берегла как память.",
+"meaning_ru": "Тёплая бытовая виньетка горной деревни: память, семья и старый театр за фасадом «деревни лучников».",
+"has_dialogue": true
+},
+{
+"id": "side_payon_earmuffs",
+"name": "The Ear Muffs Family",
+"name_ru": "Семья наушников (Ear Muffs)",
+"type": "side",
+"category": "side",
+"episode": "ep1",
+"location": "payon",
+"profession": "",
+"prerequisites": [],
+"giver_ru": "Mystic Lady (Payon)",
+"summary_ru": "Семейная мастерская делает зимние Ear Muffs на заказ из редких материалов.",
+"who_ru": "Mystic Lady — хозяйка семейной лавки в Пайоне, недавно перебравшейся сюда.",
+"premise_ru": "Её семья поколениями шьёт зимний товар — Ear Muffs, но в тёплом Пайоне торговля не идёт.",
+"conversation_ru": "Она предлагает изготовить фирменные Ear Muffs тем, кто принесёт нужные материалы (Cursed Ruby, Headset, 200 Feather, 5000z), честно предупреждая, что скидок не будет — «we have to make a living».",
+"meaning_ru": "Показывает экономику простых семей мира: ремесло, переезд ради заработка и товар «на холодные края» задолго до снежных эпизодов.",
+"has_dialogue": true
+},
+{
+"id": "side_morocc_stoppost",
+"name": "MacMillan's Stop Post",
+"name_ru": "«Stop Post» мастерской МакМиллан",
+"type": "side",
+"category": "side",
+"episode": "ep1",
+"location": "morocc_town",
+"profession": "",
+"prerequisites": [],
+"giver_ru": "William, MacMillan Clan (Morocc)",
+"summary_ru": "Заказать в старой мастерской дорожных знаков курьёзный головной убор Stop Post.",
+"who_ru": "William — наследник клана МакМиллан, чья мастерская 250 лет делает дорожные знаки в Мороке.",
+"premise_ru": "Мастерская принимает «спецзаказы» на свой уникальный сувенир — дорожный знак, который носят как украшение на голове.",
+"conversation_ru": "William с гордостью рекламирует «Stop Post» («traffic signal ... doubles as a hair ornament», с «100-year guarantee») и изготавливает его за 91100z, 50 Trunk и 1 Black Dyestuffs.",
+"meaning_ru": "Юмор ремесленного Морока: серьёзная семейная мануфактура делает абсурдный модный аксессуар — фирменная лёгкая ирония ранних побочек.",
+"has_dialogue": true
+},
+{
+"id": "side_geffen_welding",
+"name": "The Veteran Blacksmith's Welding Mask",
+"name_ru": "Сварочная маска ветерана-кузнеца",
+"type": "side",
+"category": "side",
+"episode": "ep1",
+"location": "geffen",
+"profession": "",
+"prerequisites": [],
+"giver_ru": "Veteran Blacksmith (Geffen)",
+"summary_ru": "Старый мастер изобрёл Welding Mask, чтобы беречь лица молодых кузнецов, и куёт её на заказ.",
+"who_ru": "Veteran Blacksmith — 30 лет у горна, тщеславный, но заботливый мастер в Геффене.",
+"premise_ru": "С возрастом мастер слабеет и хочет оставить наследие — придумал защиту для тех, кто «manipulate steel under extreme heat».",
+"conversation_ru": "Он хвастает выслугой («bending steel to my iron will!»), сетует, что жар портит «our beautiful, yet masculine faces», и представляет своё изобретение — Welding Mask, которую делает пришедшему ученику.",
+"meaning_ru": "Ремесленная гордость и передача мастерства: даже головной убор рождается из реальной заботы цеха о подмастерьях (перекличка с профессией Blacksmith).",
+"has_dialogue": true
+},
+{
+"id": "side_alberta_doll",
+"name": "Elin's Birthday Doll",
+"name_ru": "Кукла на день рождения Элин",
+"type": "side",
+"category": "side",
+"episode": "ep1",
+"location": "alberta",
+"profession": "",
+"prerequisites": [],
+"giver_ru": "Elin (Alberta)",
+"summary_ru": "Маленькая Элин мечтает о кукле Yoyo ко дню рождения — герой помогает её раздобыть.",
+"who_ru": "Elin — маленькая девочка из Альберты, обожающая кукол.",
+"premise_ru": "Элин надеется, что папа подарит ей на день рождения новую куклу — Yoyo doll.",
+"conversation_ru": "Она восторженно болтает о любимых куклах и мечте о Yoyo doll; квест — раздобыть/смастерить для неё эту куклу.",
+"meaning_ru": "Детская, бытовая сторона портового города: маленькие желания жителей как фактура живого мира.",
+"has_dialogue": true
+},
+{
+"id": "side_titicupe",
+"name": "Titicupe's Snowman Vending Machine",
+"name_ru": "Снеговик-автомат Титикупе",
+"type": "side",
+"category": "side",
+"episode": "ep2",
+"location": "lutie",
+"profession": "",
+"prerequisites": [
+"access_lutie"
+],
+"giver_ru": "Titicupe & Audi (Toy Factory, Lutie)",
+"summary_ru": "Безумный гений-управляющий Фабрики игрушек меняет монстрятину на диковинные шляпы через снеговика-автомат.",
+"who_ru": "Titicupe — эксцентричный «гений-изобретатель» и управляющий Фабрики игрушек Люти; Audi — говорящий снеговик-торговый автомат, его творение.",
+"premise_ru": "Титикупе хвастает величайшим изобретением — снеговиком, в чей рот можно класть предметы и получать головные уборы.",
+"conversation_ru": "Титикупе, захлёбываясь восторгом («I love you, Mister Snowman Vending Machine»), объясняет принцип и перечисляет «рецепты» шляп (Spore Hat, Wonder Nutshell, Blush, Chef Hat...). Сам автомат Audi сухо предупреждает: карты и заточка при обмене сгорают, «no returns, refunds or exchanges». Собрав нужный набор монстрового лута, герой скармливает его снеговику и получает шляпу.",
+"meaning_ru": "Оживляет Фабрику игрушек: за брошенным подземельем стоит фигура безумного изобретателя (эхо мотива «творец и его творение», как с погибшим основателем и «последней куклой»). Первый в игре крафт-обменник головных уборов.",
+"has_dialogue": true
+},
+{
+"id": "side_comodo_camp",
+"name": "Comodo BBQ Campground",
+"name_ru": "BBQ-кемпинг Комодо",
+"type": "side",
+"category": "side",
+"episode": "ep3",
+"location": "comodo",
+"profession": "",
+"prerequisites": [
+"access_comodo"
+],
+"giver_ru": "Отдыхающая семья (Comodo Campground)",
+"summary_ru": "Компания отдыхающих на пляже Комодо жарит мясо местного зверя Komodoru и славит курортную жизнь.",
+"who_ru": "Rochito и другие отдыхающие у костров кемпинга Комодо — мясоеды-курортники.",
+"premise_ru": "На пляже Комодо кипит барбекю-кемпинг; отдыхающие втягивают героя в свой праздник жизни.",
+"conversation_ru": "Rochito вдохновенно рассуждает, что никакая еда не сравнится с мясом, а «Komodoru meat» на BBQ в Комодо — «heaven to a meat lover»; Komodoru — местный зверь Комодо. Вокруг — виньетки курортного досуга.",
+"meaning_ru": "Задаёт характер Комодо как города удовольствий и отдыха: не подвиги, а еда, пляж и лёгкость. (Экскурсовод Toruna рядом добавляет: весь город построен внутри огромной природной пещеры.)",
+"has_dialogue": true
+},
+{
+"id": "job_knight",
+"name": "Knight Job Change",
+"name_ru": "Смена профессии: Knight",
+"type": "job",
+"category": "job",
+"episode": "ep1",
+"location": "prt_in",
+"profession": "knight",
+"prerequisites": [
+"job_swordman"
+],
+"giver_ru": "Chivalry Captain (Prontera Chivalry, prt_in 88,101)",
+"has_dialogue": false,
+"summary_ru": "Рыцарский орден Пронтеры испытывает мечника на верность и доблесть.",
+"who_ru": "Chivalry Captain — капитан рыцарства Пронтеры; наставники и экзаменаторы ордена.",
+"premise_ru": "Мечник с Job Lv 40 приходит в Chivalry Пронтеры, чтобы стать рыцарем.",
+"conversation_ru": "Капитан рыцарства проверяет не только клинок, но и рыцарский дух: беседа о верности и чести плюс боевое испытание. (Дословные реплики — следующим батчом.)",
+"meaning_ru": "Рыцарь — вершина пути мечника: сила подчинена долгу и ордену.",
+"note_ru": "Класс 2-1 — добавлен в Beta 2 (эпоха Ep 1). Дословный диалог — следующим батчом (скрипт npc/jobs/2-1)."
+},
+{
+"id": "job_priest",
+"name": "Priest Job Change",
+"name_ru": "Смена профессии: Priest",
+"type": "job",
+"category": "job",
+"episode": "ep1",
+"location": "prt_church",
+"profession": "priest",
+"prerequisites": [
+"job_acolyte"
+],
+"giver_ru": "Prontera Sanctuary (священники Церкви Одина)",
+"has_dialogue": false,
+"summary_ru": "Церковь возводит аколита в сан жреца через крещение и испытание веры.",
+"who_ru": "Священники Пронтерского святилища; проводник по испытанию.",
+"premise_ru": "Аколит с Job Lv 40 приходит в святилище Пронтеры за саном жреца.",
+"conversation_ru": "Крещение и наставление, затем испытание веры в особой зоне. (Дословные реплики — следующим батчом.)",
+"meaning_ru": "Жрец — служитель, чья вера обращается в силу исцелять и изгонять зло.",
+"note_ru": "Класс 2-1 — добавлен в Beta 2 (эпоха Ep 1). Дословный диалог — следующим батчом (скрипт npc/jobs/2-1)."
+},
+{
+"id": "job_wizard",
+"name": "Wizard Job Change",
+"name_ru": "Смена профессии: Wizard",
+"type": "job",
+"category": "job",
+"episode": "ep1",
+"location": "geffen",
+"profession": "wizard",
+"prerequisites": [
+"job_mage"
+],
+"giver_ru": "Wizard Guildsman (Geffen Tower, gef_tower 111,37)",
+"has_dialogue": false,
+"summary_ru": "Гильдия в башне Геффена испытывает мага на владение стихиями.",
+"who_ru": "Wizard Guildsman и экзаменаторы в башне Геффена.",
+"premise_ru": "Маг с Job Lv 40 поднимается в башню Геффена, чтобы стать волшебником.",
+"conversation_ru": "Проверка знания стихий и боевое испытание в башне. (Дословные реплики — следующим батчом.)",
+"meaning_ru": "Волшебник — маг, обуздавший разрушительную мощь стихийной магии.",
+"note_ru": "Класс 2-1 — добавлен в Beta 2 (эпоха Ep 1). Дословный диалог — следующим батчом (скрипт npc/jobs/2-1)."
+},
+{
+"id": "job_blacksmith",
+"name": "Blacksmith Job Change",
+"name_ru": "Смена профессии: Blacksmith",
+"type": "job",
+"category": "job",
+"episode": "ep1",
+"location": "geffen",
+"profession": "blacksmith",
+"prerequisites": [
+"job_merchant"
+],
+"giver_ru": "Baisulist (Blacksmith Guild, geffen 46,164)",
+"has_dialogue": false,
+"summary_ru": "Кузнечная гильдия в Геффене испытывает торговца у наковальни.",
+"who_ru": "Baisulist и мастера кузнечной гильдии Геффена.",
+"premise_ru": "Торговец с Job Lv 40 приходит в кузнечную гильдию Геффена.",
+"conversation_ru": "Испытание ковкой: собрать руду/материалы и доказать мастерство у горна. (Дословные реплики — следующим батчом.)",
+"meaning_ru": "Кузнец — торговец, обративший капитал и хватку в силу молота и стали.",
+"note_ru": "Класс 2-1 — добавлен в Beta 2 (эпоха Ep 1). Дословный диалог — следующим батчом (скрипт npc/jobs/2-1)."
+},
+{
+"id": "job_hunter",
+"name": "Hunter Job Change",
+"name_ru": "Смена профессии: Hunter",
+"type": "job",
+"category": "job",
+"episode": "ep1",
+"location": "payon",
+"profession": "hunter",
+"prerequisites": [
+"job_archer"
+],
+"giver_ru": "Hunter Guild (in_hunter; вход с Payon Field 10)",
+"has_dialogue": false,
+"summary_ru": "Гильдия охотников за Пайоном: три теста — характер, материалы, боевой лабиринт.",
+"who_ru": "Sherin и экзаменаторы Гильдии охотников.",
+"premise_ru": "Лучник с Job Lv 40 идёт в Гильдию охотников (2 карты восточнее и 1 южнее Пайона).",
+"conversation_ru": "Три испытания: личностный опросник (нужно 90–100/100), сбор материалов на стрелы и боевой тест в лабиринте — за 3 минуты убить ровно 4 «Job Change Monster», не задев прочих и не наступив в лужи. Награда — Necklace of Wisdom. (Дословные реплики — следующим батчом.)",
+"meaning_ru": "Охотник — лучник, ставший следопытом с ловушками и соколом; терпение обратилось в охотничью точность.",
+"note_ru": "Класс 2-1 — добавлен в Beta 2 (эпоха Ep 1). Дословный диалог — следующим батчом (скрипт npc/jobs/2-1)."
+},
+{
+"id": "job_assassin",
+"name": "Assassin Job Change",
+"name_ru": "Смена профессии: Assassin",
+"type": "job",
+"category": "job",
+"episode": "ep1",
+"location": "morocc_town",
+"profession": "assassin",
+"prerequisites": [
+"job_thief"
+],
+"giver_ru": "Assassin Guild (in_moc_16; вход из пустыни Морока)",
+"has_dialogue": false,
+"summary_ru": "Гильдия ассасинов в песках Морока испытывает вора на скрытность и убийство.",
+"who_ru": "Наставники Гильдии ассасинов.",
+"premise_ru": "Вор с Job Lv 40 спускается в тайную Гильдию ассасинов в пустыне Морока.",
+"conversation_ru": "Испытание скрытности и смертоносности внутри гильдии. (Дословные реплики — следующим батчом.)",
+"meaning_ru": "Ассасин — вор, чья ловкость отточена до искусства бесшумного убийства.",
+"note_ru": "Класс 2-1 — добавлен в Beta 2 (эпоха Ep 1). Дословный диалог — следующим батчом (скрипт npc/jobs/2-1)."
+}
+]
+}
+</script>
+<script>
+(function(){
+  const DB = JSON.parse(document.getElementById('db').textContent);
+  const epById = Object.fromEntries(DB.episodes.map(e=>[e.id,e]));
+  const QUESTS = DB.quests.filter(q=>q.category!=='job');   // story/side/access only
+  const qById  = Object.fromEntries(QUESTS.map(q=>[q.id,q]));
+  const CAT = {story:{ru:'сюжетный',cls:'b-gold'}, side:{ru:'побочный',cls:'b-aurora'}, access:{ru:'доступ',cls:'b-ember'}};
+  const esc = s => (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  const state={ep:'all'};
+
+  // episode chips
+  const epchips=document.getElementById('epchips');
+  epchips.innerHTML=`<button class="chip" data-ep="all">Все</button>`+
+    DB.episodes.map(e=>`<button class="chip" data-ep="${e.id}">Ep ${e.number}</button>`).join('');
+  epchips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.ep=b.dataset.ep;render();});
+
+  const levelsEl=document.getElementById('levels');
+
+  function visibleSet(){
+    return QUESTS.filter(q=>state.ep==='all'||q.episode===state.ep);
+  }
+  // prereqs restricted to visible & non-job
+  function visPrereqs(q,vis){ return (q.prerequisites||[]).filter(id=>vis.has(id)&&qById[id]); }
+
+  function computeDepth(list){
+    const vis=new Set(list.map(q=>q.id));
+    const memo={};
+    function d(id,guard){
+      if(memo[id]!=null) return memo[id];
+      if(guard.has(id)) return 0;
+      guard.add(id);
+      const pr=visPrereqs(qById[id],vis);
+      const val=pr.length? 1+Math.max(...pr.map(p=>d(p,guard))):0;
+      guard.delete(id);
+      return memo[id]=val;
+    }
+    list.forEach(q=>d(q.id,new Set()));
+    return {depth:memo,vis};
+  }
+
+  let edges=[];
+  function render(){
+    epchips.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.ep===state.ep));
+    const list=visibleSet();
+    const {depth,vis}=computeDepth(list);
+    const maxD=list.reduce((m,q)=>Math.max(m,depth[q.id]),0);
+    // build edges (prereq -> quest) within visible
+    edges=[];
+    list.forEach(q=>visPrereqs(q,vis).forEach(p=>edges.push([p,q.id])));
+    // columns
+    let cols='';
+    for(let L=0;L<=maxD;L++){
+      const items=list.filter(q=>depth[q.id]===L)
+        .sort((a,b)=>a.category.localeCompare(b.category)||a.name_ru.localeCompare(b.name_ru));
+      const capTxt = L===0? 'Без предусловий (корни)' : `Требует ${L} шаг${L>1?'а':''}`;
+      cols+=`<div class="level"><div class="lvlcap${L?' sub':''}"><span class="n">L${L}</span>${capTxt}</div>${items.map(node).join('')}</div>`;
+    }
+    levelsEl.innerHTML=`<svg class="edges" id="edges"></svg>`+cols;
+    document.getElementById('resultcap').textContent=
+      `${list.length} квест${plural(list.length)} · ${edges.length} связ${edges.length===1?'ь':(edges.length>1&&edges.length<5?'и':'ей')}`+(state.ep!=='all'?` · Ep ${epById[state.ep].number}`:'');
+    requestAnimationFrame(drawEdges);
+  }
+
+  function node(q){
+    const c=CAT[q.category]||{ru:q.category,cls:'b-aurora'};
+    const reqs=(q.prerequisites||[]).map(id=>qById[id]?qById[id].name_ru:null).filter(Boolean);
+    return `<article class="node c-${q.category}" data-node="${q.id}" tabindex="0"
+        onmouseenter="__hl('${q.id}',1)" onmouseleave="__hl('${q.id}',0)" onfocus="__hl('${q.id}',1)" onblur="__hl('${q.id}',0)">
+      <div class="nh">
+        <h4>${esc(q.name_ru)}<span class="lat">${esc(q.name)}</span></h4>
+        <span class="epbadge">Ep ${epById[q.episode]?epById[q.episode].number:'?'}</span>
+      </div>
+      <div class="row"><span class="badge ${c.cls}">${c.ru}</span></div>
+      <p class="ess">${esc(q.summary_ru||'')}</p>
+      ${reqs.length?`<p class="req">⛓ требует: <b>${reqs.map(esc).join(', ')}</b></p>`:''}
+    </article>`;
+  }
+
+  function drawEdges(){
+    const svg=document.getElementById('edges'); if(!svg) return;
+    const base=levelsEl.getBoundingClientRect();
+    svg.setAttribute('width',levelsEl.scrollWidth); svg.setAttribute('height',levelsEl.scrollHeight);
+    let out='';
+    edges.forEach(([from,to])=>{
+      const a=levelsEl.querySelector(`[data-node="${from}"]`), b=levelsEl.querySelector(`[data-node="${to}"]`);
+      if(!a||!b) return;
+      const ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect();
+      const x1=ra.right-base.left, y1=ra.top-base.top+ra.height/2;
+      const x2=rb.left-base.left,  y2=rb.top-base.top+rb.height/2;
+      const mx=(x1+x2)/2;
+      out+=`<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/><circle cx="${x2}" cy="${y2}" r="3"/>`;
+    });
+    svg.innerHTML=out;
+  }
+
+  // highlight a node's direct chain (prereqs + dependents)
+  window.__hl=function(id,on){
+    const related=new Set([id]);
+    edges.forEach(([f,t])=>{ if(f===id) related.add(t); if(t===id) related.add(f); });
+    levelsEl.querySelectorAll('.node').forEach(n=>{
+      const nid=n.dataset.node;
+      n.classList.toggle('hl', on&&related.has(nid));
+      n.classList.toggle('dim', on&&related.size>1&&!related.has(nid));
+    });
+  };
+
+  function plural(n){const d=n%10,m=n%100;if(m>10&&m<20)return 'ов';if(d>1&&d<5)return 'а';if(d===1)return '';return 'ов';}
+
+  // theme
+  const root=document.documentElement;
+  document.getElementById('themebtn').addEventListener('click',()=>{
+    const cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    root.setAttribute('data-theme',cur==='dark'?'light':'dark');
+    requestAnimationFrame(drawEdges);
+  });
+
+  addEventListener('resize',()=>requestAnimationFrame(drawEdges));
+  if(window.ResizeObserver) new ResizeObserver(()=>drawEdges()).observe(levelsEl);
+  render();
+})();
+</script>

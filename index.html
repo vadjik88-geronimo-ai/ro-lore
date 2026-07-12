@@ -1,0 +1,777 @@
+<style>
+  :root{
+    color-scheme: light dark;
+    /* palette — light (warm parchment) */
+    --bg:      #F1EBDD;
+    --bg-2:    #E7DEC9;
+    --bg-3:    #EDE6D5;
+    --ink:     #23190E;
+    --ink-soft:#5B5140;
+    --gold:    #9A6C1E;
+    --gold-2:  #B98A2B;
+    --aurora:  #276F6A;
+    --ember:   #A5361F;
+    --line:    rgba(35,25,14,.14);
+    --line-2:  rgba(35,25,14,.08);
+    --shadow:  0 1px 2px rgba(35,25,14,.06), 0 10px 30px rgba(35,25,14,.07);
+
+    --font-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+    --font-body:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --font-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+
+    --maxread: 68ch;
+    --nav-w: 264px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:      #0B0F19;
+      --bg-2:    #131A28;
+      --bg-3:    #101622;
+      --ink:     #ECE5D4;
+      --ink-soft:#9E9884;
+      --gold:    #E1B24C;
+      --gold-2:  #C99A38;
+      --aurora:  #63BCB3;
+      --ember:   #E27C60;
+      --line:    rgba(225,178,76,.16);
+      --line-2:  rgba(225,178,76,.08);
+      --shadow:  0 1px 2px rgba(0,0,0,.4), 0 18px 44px rgba(0,0,0,.5);
+    }
+  }
+  /* explicit toggles must win over the media query, both directions */
+  :root[data-theme="light"]{
+    --bg:#F1EBDD;--bg-2:#E7DEC9;--bg-3:#EDE6D5;--ink:#23190E;--ink-soft:#5B5140;
+    --gold:#9A6C1E;--gold-2:#B98A2B;--aurora:#276F6A;--ember:#A5361F;
+    --line:rgba(35,25,14,.14);--line-2:rgba(35,25,14,.08);
+    --shadow:0 1px 2px rgba(35,25,14,.06),0 10px 30px rgba(35,25,14,.07);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0B0F19;--bg-2:#131A28;--bg-3:#101622;--ink:#ECE5D4;--ink-soft:#9E9884;
+    --gold:#E1B24C;--gold-2:#C99A38;--aurora:#63BCB3;--ember:#E27C60;
+    --line:rgba(225,178,76,.16);--line-2:rgba(225,178,76,.08);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 44px rgba(0,0,0,.5);
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--font-body);font-size:18px;line-height:1.7;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  a{color:inherit}
+  ::selection{background:color-mix(in srgb, var(--gold) 34%, transparent)}
+
+  .skip{position:absolute;left:-999px;top:0;background:var(--gold);color:#111;padding:.6em 1em;z-index:100;border-radius:0 0 8px 0}
+  .skip:focus{left:0}
+
+  /* ---------- shell ---------- */
+  .shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:var(--nav-w) 1fr;gap:0}
+  @media (max-width:900px){.shell{grid-template-columns:1fr}}
+
+  /* ---------- sidebar nav ---------- */
+  .rail{position:sticky;top:0;align-self:start;height:100vh;padding:34px 22px 34px 30px;
+    border-right:1px solid var(--line);display:flex;flex-direction:column;gap:22px}
+  @media (max-width:900px){.rail{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}}
+  .brand{font-family:var(--font-display);font-weight:700;font-size:1.18rem;letter-spacing:.02em;line-height:1.15}
+  .brand small{display:block;font-family:var(--font-ui);font-weight:600;font-size:.62rem;letter-spacing:.28em;
+    text-transform:uppercase;color:var(--gold);margin-bottom:.5em}
+  nav.toc{font-family:var(--font-ui);font-size:.86rem}
+  nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:2px}
+  nav.toc a{display:flex;gap:.7em;align-items:baseline;text-decoration:none;color:var(--ink-soft);
+    padding:.42em .6em;border-radius:7px;transition:color .18s,background .18s;counter-increment:s}
+  nav.toc a::before{content:counter(s,decimal-leading-zero);font-family:var(--font-mono);font-size:.72em;
+    color:var(--gold);opacity:.7;min-width:1.7em}
+  nav.toc a:hover{color:var(--ink);background:var(--line-2)}
+  nav.toc a.active{color:var(--ink);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+  nav.toc a.active::before{opacity:1}
+  .rail-foot{margin-top:auto;font-family:var(--font-ui);font-size:.72rem;color:var(--ink-soft);line-height:1.5}
+  .themebtn{margin-top:10px;font-family:var(--font-ui);font-size:.74rem;background:transparent;color:var(--ink-soft);
+    border:1px solid var(--line);border-radius:20px;padding:.45em 1em;cursor:pointer;transition:.18s}
+  .themebtn:hover{color:var(--ink);border-color:var(--gold)}
+  .themebtn:focus-visible,nav.toc a:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+
+  /* ---------- main ---------- */
+  main{min-width:0;padding:0 clamp(20px,5vw,64px) 90px}
+  section{padding-top:74px;scroll-margin-top:24px}
+  .read{max-width:var(--maxread)}
+  p{margin:0 0 1.05em}
+  h2{font-family:var(--font-display);font-weight:700;font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.12;
+    letter-spacing:-.01em;margin:.2em 0 .1em;text-wrap:balance}
+  h3{font-family:var(--font-display);font-weight:700;font-size:1.32rem;margin:1.7em 0 .4em;text-wrap:balance}
+  h4{font-family:var(--font-ui);font-weight:700;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--gold);margin:1.4em 0 .5em}
+  .eyebrow{font-family:var(--font-ui);font-weight:700;font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--gold);display:flex;align-items:center;gap:.8em;margin-bottom:.4em}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--gold);opacity:.7}
+  .lede{font-size:1.15rem;color:var(--ink-soft)}
+  strong{color:var(--ink);font-weight:700}
+  em.lat{font-style:italic;color:var(--ink-soft)}
+  .sec-rule{height:1px;background:linear-gradient(90deg,var(--gold),transparent);border:0;margin:0;opacity:.5}
+
+  /* ---------- hero ---------- */
+  header.hero{position:relative;grid-column:1/-1;overflow:hidden;border-bottom:1px solid var(--line);
+    background:var(--bg-3)}
+  #sky{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .hero-in{position:relative;max-width:1180px;margin:0 auto;padding:clamp(56px,11vw,120px) clamp(22px,6vw,72px) clamp(40px,7vw,70px)}
+  .hero-in .kicker{font-family:var(--font-ui);font-weight:700;font-size:.72rem;letter-spacing:.34em;
+    text-transform:uppercase;color:var(--gold)}
+  .hero-in h1{font-family:var(--font-display);font-weight:700;letter-spacing:-.015em;line-height:1.03;
+    font-size:clamp(2.6rem,7vw,5rem);margin:.28em 0 .34em;text-wrap:balance;max-width:16ch}
+  .hero-in h1 .accent{color:var(--gold)}
+  .hero-in .sub{max-width:52ch;font-size:clamp(1.05rem,2vw,1.28rem);color:var(--ink-soft)}
+  .hero-meta{margin-top:2em;display:flex;flex-wrap:wrap;gap:.6em 1.4em;font-family:var(--font-ui);
+    font-size:.76rem;letter-spacing:.04em;color:var(--ink-soft)}
+  .hero-meta span{display:inline-flex;align-items:center;gap:.5em}
+  .hero-meta b{color:var(--gold);font-weight:700}
+
+  /* ---------- triad (three races) ---------- */
+  .triad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:1.6em 0}
+  @media (max-width:640px){.triad{grid-template-columns:1fr}}
+  .triad .cell{border:1px solid var(--line);border-radius:12px;padding:18px 18px 20px;background:var(--bg-2);box-shadow:var(--shadow)}
+  .triad .cell .g{font-family:var(--font-ui);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+  .triad .cell h3{margin:.2em 0 .3em;font-size:1.15rem}
+  .triad .cell p{font-size:.92rem;color:var(--ink-soft);margin:0}
+
+  /* ---------- quote ---------- */
+  blockquote{margin:1.4em 0;padding:.2em 0 .2em 1.3em;border-left:3px solid var(--gold);
+    font-family:var(--font-display);font-style:italic;font-size:1.14rem;color:var(--ink)}
+  blockquote cite{display:block;margin-top:.55em;font-family:var(--font-ui);font-style:normal;
+    font-size:.72rem;letter-spacing:.06em;color:var(--ink-soft)}
+  blockquote cite::before{content:"— "}
+
+  /* ---------- cards grid ---------- */
+  .cards{display:grid;gap:14px;margin:1.4em 0}
+  .cards.c2{grid-template-columns:repeat(2,1fr)}
+  .cards.c3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:760px){.cards.c2,.cards.c3{grid-template-columns:1fr}}
+  .card{border:1px solid var(--line);border-radius:12px;padding:18px 18px 20px;background:var(--bg-2);
+    box-shadow:var(--shadow);position:relative}
+  .card .role{font-family:var(--font-ui);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:.35em}
+  .card h3{margin:0 0 .3em;font-size:1.16rem}
+  .card h3 .lat{display:block;font-family:var(--font-ui);font-style:normal;font-weight:600;font-size:.72rem;
+    letter-spacing:.04em;color:var(--ink-soft);margin-top:.15em}
+  .card p{margin:0;font-size:.93rem;color:var(--ink-soft)}
+  .card.ember{border-color:color-mix(in srgb,var(--ember) 45%,var(--line))}
+  .card.ember .role{color:var(--ember)}
+  .card.aurora .role{color:var(--aurora)}
+
+  /* ---------- region blocks ---------- */
+  .region{border:1px solid var(--line);border-radius:14px;background:var(--bg-2);box-shadow:var(--shadow);
+    padding:22px 22px 8px;margin:16px 0}
+  .region>.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.6em 1em;border-bottom:1px solid var(--line-2);padding-bottom:.7em;margin-bottom:.2em}
+  .region>.head h3{margin:0;font-size:1.32rem}
+  .region>.head .tag{font-family:var(--font-ui);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--gold);border:1px solid var(--line);border-radius:20px;padding:.25em .8em}
+  .region .cities{font-family:var(--font-ui);font-size:.74rem;color:var(--ink-soft);letter-spacing:.02em}
+  .region p{font-size:.97rem}
+  .region.ember>.head h3{color:var(--ember)}
+  .region.ember>.head .tag{color:var(--ember);border-color:color-mix(in srgb,var(--ember) 40%,var(--line))}
+
+  /* ---------- timeline ---------- */
+  .timeline{position:relative;margin:1.6em 0 0;padding-left:26px}
+  .timeline::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;
+    background:linear-gradient(var(--gold),var(--aurora),var(--ember));opacity:.6}
+  .tl{position:relative;padding:0 0 26px 20px}
+  .tl::before{content:"";position:absolute;left:-24px;top:6px;width:12px;height:12px;border-radius:50%;
+    background:var(--bg);border:2px solid var(--gold)}
+  .tl.era::before{background:var(--gold)}
+  .tl .yr{font-family:var(--font-mono);font-size:.74rem;color:var(--gold);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  .tl h3{margin:.1em 0 .2em;font-size:1.1rem}
+  .tl p{margin:0;font-size:.92rem;color:var(--ink-soft)}
+  .tl.ember::before{border-color:var(--ember)}
+  .tl.ember .yr{color:var(--ember)}
+  .tl.now::before{background:var(--aurora);border-color:var(--aurora);box-shadow:0 0 0 4px color-mix(in srgb,var(--aurora) 30%,transparent)}
+  .tl.now .yr{color:var(--aurora)}
+
+  /* ---------- compare (canon contradictions) ---------- */
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1.4em 0}
+  @media (max-width:680px){.compare{grid-template-columns:1fr}}
+  .compare .col{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg-2)}
+  .compare .col h4{margin-top:0}
+  .compare .col.a h4{color:var(--gold)}
+  .compare .col.b h4{color:var(--aurora)}
+  .compare .col p{font-size:.92rem;color:var(--ink-soft);margin:0}
+
+  /* ---------- callout ---------- */
+  .note{border:1px solid var(--line);border-left:3px solid var(--aurora);border-radius:0 10px 10px 0;
+    background:var(--bg-3);padding:14px 18px;margin:1.3em 0;font-size:.92rem;color:var(--ink-soft)}
+  .note b{color:var(--aurora)}
+
+  /* ---------- sources ---------- */
+  .src h4{margin-top:1.6em}
+  .src ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.4em}
+  .src li{font-family:var(--font-ui);font-size:.86rem;color:var(--ink-soft);padding-left:1.1em;position:relative}
+  .src li::before{content:"§";position:absolute;left:0;color:var(--gold)}
+  .src a{color:var(--aurora);text-decoration:none;border-bottom:1px solid transparent;transition:.15s}
+  .src a:hover{border-bottom-color:var(--aurora)}
+
+  footer{grid-column:1/-1;border-top:1px solid var(--line);padding:26px clamp(20px,5vw,64px);
+    font-family:var(--font-ui);font-size:.76rem;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:.6em 1.4em;justify-content:space-between}
+
+  .dropcap::first-letter{font-family:var(--font-display);float:left;font-size:3.4em;line-height:.78;
+    padding:.05em .12em 0 0;color:var(--gold);font-weight:700}
+</style>
+
+<a class="skip" href="#intro">К содержанию</a>
+
+<div class="shell">
+
+  <header class="hero">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="hero-in">
+      <div class="kicker">Мидгард · Летопись мира</div>
+      <h1>Рагнарёк <span class="accent">Online</span>: история мира</h1>
+      <p class="sub">Полный разбор лора Ragnarok Online — от сотворения мира из тела великана Имира
+        до актуального канона корейского сервера (Эпизод 21, 2026). Три пласта истории: скандинавская
+        космогония, оригинальная манхва Ли Мён Джина и внутриигровой сюжет Gravity — и то, где они
+        расходятся.</p>
+      <div class="hero-meta">
+        <span><b>3</b> расы: Боги · Люди · Демоны</span>
+        <span><b>3</b> державы Мидгарда</span>
+        <span><b>21</b> эпизод kRO</span>
+        <span><b>1000</b> лет хрупкого мира</span>
+      </div>
+    </div>
+  </header>
+
+  <aside class="rail">
+    <div class="brand"><small>Ragnarok Online</small>Летопись Мидгарда</div>
+    <nav class="toc" aria-label="Разделы">
+      <ol>
+        <li><a href="#intro">Введение: мир и три расы</a></li>
+        <li><a href="#cosmo">Космогония: Имир и Один</a></li>
+        <li><a href="#war">Война, мир и его крах</a></li>
+        <li><a href="#manhwa">Оригинальная манхва</a></li>
+        <li><a href="#regions">Державы и регионы</a></li>
+        <li><a href="#timeline">Таймлайн эпизодов</a></li>
+        <li><a href="#gods">Боги и фракции</a></li>
+        <li><a href="#canon">Разночтения канона</a></li>
+        <li><a href="#sources">Источники</a></li>
+      </ol>
+    </nav>
+    <div class="rail-foot">
+      Составлено по официальным источникам Gravity, iRO/Ragnarök Wiki и оригинальной манхве.
+      <button class="themebtn" id="themebtn" type="button">Сменить тему</button>
+    </div>
+  </aside>
+
+  <main>
+
+    <!-- 1. INTRO -->
+    <section id="intro">
+      <div class="read">
+        <div class="eyebrow">Раздел 01 · Мир</div>
+        <h2>Мидгард и три расы</h2>
+        <p class="lede">Действие Ragnarok Online разворачивается в мире <strong>Мидгард</strong>
+          (<em class="lat">Midgard</em>) — фэнтезийной вселенной, построенной на скандинавской мифологии,
+          но вобравшей мотивы множества культур. Это не пересказ «Эдды», а собственная мифология Кореи
+          начала 2000-х: боги, руны, парящие города и корпоративные лаборатории соседствуют в одном мире.</p>
+        <p>Всю историю мира держат <strong>три расы</strong>, некогда сошедшиеся в опустошительной войне.
+          Их хрупкое перемирие — фундамент, на котором стоит и завязка игры, и сюжет манхвы.</p>
+        <div class="triad">
+          <div class="cell"><div class="g">Раса I</div><h3>Боги</h3>
+            <p>Обитатели Асгарда во главе с Одином. Создали мир и людей, но не свободны от гордыни,
+              предательства и раздора — падение Фрейи начинается именно здесь.</p></div>
+          <div class="cell"><div class="g">Раса II</div><h3>Люди · Норманны</h3>
+            <p>Смертные обитатели Мидгарда (<em class="lat">Normans</em>). Строят королевства и корпорации,
+              ищут осколки Имира; именно их забвение прошлого запускает новую катастрофу.</p></div>
+          <div class="cell"><div class="g">Раса III</div><h3>Демоны</h3>
+            <p>Порождения Муспельхейма и тьмы во главе с огненными ётунами вроде Сурта. Стремятся
+              обрушить мир людей и богов и разорвать печати, что держат их взаперти.</p></div>
+        </div>
+        <p>Игрок — <strong>авантюрист</strong> в этом мире: не избранный герой пророчества, а один из многих,
+          кого катастрофа выталкивает на дороги Мидгарда в погоне за осколками силы. Ниже — как этот мир
+          возник, как едва не рухнул и куда пришёл к новейшим главам корейского сервера.</p>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- 2. COSMOGONY -->
+    <section id="cosmo">
+      <div class="read">
+        <div class="eyebrow">Раздел 02 · Начало</div>
+        <h2>Космогония: сердце великана</h2>
+        <p class="dropcap">В начале был великан <strong>Имир</strong> (<em class="lat">Ymir</em>) — как и в
+          скандинавском мифе, первосущество, из тела которого создан мир. Верховный бог <strong>Один</strong>
+          (<em class="lat">Odin</em>) сразил Имира, и из фрагментов его сердца сотворил континент Мидгард.
+          Так <strong>Сердце Имира</strong> стало не реликвией, а буквальным фундаментом реальности.</p>
+        <blockquote>Сердце Имира — сама основа мира Мидгард. Его осколки поддерживают целостность континента
+          и питают его рост.<cite>Ragnarök Wiki, «Heart of Ymir» (пересказ)</cite></blockquote>
+        <p>Разбитое на <strong>осколки</strong>, Сердце рассеялось по миру. Каждый фрагмент несёт колоссальную
+          силу: именно осколок Сердца Имира удерживает в воздухе парящую столицу Республики Швальцвальд —
+          город <strong>Джуно</strong> (<em class="lat">Juno / Yuno</em>). Эти осколки — тот самый приз, за
+          которым в финале завязки устремляются авантюристы «в погоне за частями Имира».</p>
+        <h3>Иггдрасиль — мировое древо</h3>
+        <p>Над космологией мира стоит <strong>Иггдрасиль</strong> (<em class="lat">Yggdrasil</em>) — мировое
+          древо, чья воля скрепляет реальность и, как выяснится позже, удерживает печати на древних чудовищах.
+          Пока Иггдрасиль держит печать, даже сильнейший демон бессилен её сорвать — эта деталь станет ключом
+          к падению Морока. Плоды и листья древа (легендарные «Yggdrasil Berry» и «Yggdrasil Leaf»)
+          возвращают к жизни — отсюда их роль лечебных реликвий в самой игре.</p>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- 3. WAR -->
+    <section id="war">
+      <div class="read">
+        <div class="eyebrow">Раздел 03 · Завязка</div>
+        <h2>Война, тысяча лет мира и его крах</h2>
+        <p>Задолго до событий игры мир пережил <strong>долгую и жестокую войну между Богами, Людьми и
+          Демонами</strong>. Ни одна сторона не смогла победить, и, чтобы не уничтожить друг друга, три расы
+          заключили перемирие, разделившее их владения незримыми границами.</p>
+        <blockquote>После долгой и страшной войны между Богом, Людьми и Демонами наступило долгое перемирие.
+          <cite>Официальный сюжет Ragnarok Online, Gravity</cite></blockquote>
+        <p>Наступила <strong>тысяча лет мира</strong>. Но мир оказался ядом: поколения сменялись, память о
+          войне выцветала, а вместе с расцветом «культуры» разрастались, по формулировке Gravity,
+          <strong>«эгоизм, разложение и высокомерие»</strong>. Люди забыли, какой ценой был куплен покой.</p>
+        <h3>Странный вой на границах</h3>
+        <p>А затем равновесие треснуло. Начали происходить необъяснимые вещи — и первым знаком стал звук.</p>
+        <blockquote>Странный вой донёсся с границ, что разделяли людей, Бога и демонов.
+          <cite>Официальный сюжет Ragnarok Online, Gravity</cite></blockquote>
+        <p>Мирные существа вдруг сделались агрессивны и напали на деревни. Участились
+          <strong>землетрясения и град</strong>, стихийные бедствия рвали землю. Границы между владениями трёх
+          рас начали слабеть — и в этот надлом хлынули чудовища и демоны. Именно на этом сломе — конце тысячи
+          лет мира — и начинается путь игрока.</p>
+        <div class="note"><b>Роль игрока.</b> В этот момент по миру расходятся <strong>авантюристы</strong>,
+          устремившиеся «за частями Имира, оберегая мир». Официальный текст подчёркивает горькую иронию:
+          многими движет не долг, а жажда наживы — та самая жадность, что когда-то и разрушила покой.</div>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- 4. MANHWA -->
+    <section id="manhwa">
+      <div class="read">
+        <div class="eyebrow">Раздел 04 · Первоисточник</div>
+        <h2>Оригинальная манхва Ли Мён Джина</h2>
+        <p class="lede">Игра выросла из корейского комикса <strong>«Ragnarök»</strong> художника
+          <strong>Ли Мён Джина</strong> (<em class="lat">Lee Myung-jin</em>). Манхва выходила в 1998–2001 годах
+          (издательство Daiwon C.I., 10 томов; на английском — Tokyopop, 2002–2004). Именно она задала мир,
+          расы и часть персонажей, которых затем переняла MMORPG.</p>
+        <p><strong>Сюжет.</strong> Спустя тысячу лет мира перерождается волчий бог <strong>Фенрир Фенрис</strong>
+          (<em class="lat">Fenris Fenrir</em>). Она ищет реинкарнацию <strong>Балдра</strong>, самого любимого из
+          богов, — ибо его пробуждение способно запустить <strong>Рагнарёк</strong>, конец света. Мидгард тем
+          временем всё глубже погружается в анархию, а героев по пятам преследуют Валькирии во главе с богиней
+          войны Фреей.</p>
+      </div>
+      <div class="cards c3">
+        <div class="card"><div class="role">Протагонист</div>
+          <h3>Хаос<span class="lat">Chaos</span></h3>
+          <p>Рунный рыцарь из деревни воинов Файон, потерявший память детства. Оказывается реинкарнацией
+            бога света <strong>Балдра</strong> — и былой любви Фенрир.</p></div>
+        <div class="card aurora"><div class="role">Антагонист / движитель</div>
+          <h3>Фенрир Фенрис<span class="lat">Fenris Fenrir</span></h3>
+          <p>Перерождённый волчий бог. Ищет Балдра, чтобы приблизить Рагнарёк; её чувства к Хаосу —
+            двигатель всей драмы.</p></div>
+        <div class="card"><div class="role">Спутница</div>
+          <h3>Ирис Ирине<span class="lat">Iris Irine</span></h3>
+          <p>Наследница деревни и клирик-целительница, подруга Хаоса. Её родство с Валькирией Сарой —
+            узел личной трагедии.</p></div>
+        <div class="card"><div class="role">Спутник</div>
+          <h3>Локи<span class="lat">Loki</span></h3>
+          <p>Ассасин из гильдии убийц, владеющий сильнейшей формой магии. Мрачный, немногословный мастер
+            клинка и теней.</p></div>
+        <div class="card"><div class="role">Спутница</div>
+          <h3>Лидия<span class="lat">Lidia</span></h3>
+          <p>Воровка и охотница за сокровищами; её постоянный спутник — говорящий двухвостый кот.</p></div>
+        <div class="card ember"><div class="role">Валькирия · антагонист</div>
+          <h3>Сара Ирине<span class="lat">Sara Irine</span></h3>
+          <p>Одна из Валькирий Фреи и единокровная сестра Ирис. Движима жаждой мести — личный конфликт
+            на фоне войны богов.</p></div>
+        <div class="card ember"><div class="role">Проклятый · антагонист</div>
+          <h3>Скураи<span class="lat">Skurai</span></h3>
+          <p>Проклятый Прокуратор, носитель кровожадного демонического меча, что жаждет душ. Один из самых
+            зловещих образов манхвы.</p></div>
+        <div class="card ember"><div class="role">Валькирии</div>
+          <h3>Зенобия и Лиза Кан<span class="lat">Zenobia · Lisa Kahn</span></h3>
+          <p>Ещё двое из Валькирий с тёмными силами на службе Фреи, преследующих героев.</p></div>
+        <div class="card aurora"><div class="role">Богиня войны</div>
+          <h3>Фрея<span class="lat">Freya</span></h3>
+          <p>Королева Валькирий, ведёт охоту на Балдра и его спутников. В игре её образ раскроется
+            иначе — как преданной Одином богини (см. Арунафельц).</p></div>
+      </div>
+      <div class="read">
+        <div class="note"><b>Статус.</b> Манхва находится на <strong>бессрочном хиатусе</strong> — автор
+          переключился на разработку самой Ragnarok Online. Поэтому многие сюжетные линии комикса так и не
+          завершены, а игра пошла собственным путём (см. раздел «Разночтения канона»).</div>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- 5. REGIONS -->
+    <section id="regions">
+      <div class="read">
+        <div class="eyebrow">Раздел 05 · География</div>
+        <h2>Державы и регионы Мидгарда</h2>
+        <p class="lede">Игровой мир делится на несколько держав и земель, каждая со своей политикой, религией
+          и тайнами. Ниже — ключевые регионы в порядке раскрытия сюжета: от сердца королевства до Нового Света
+          за краем известного мира.</p>
+      </div>
+
+      <div class="region">
+        <div class="head"><h3>Королевство Рун-Мидгартс</h3><span class="tag">Монархия · Один</span></div>
+        <p class="cities">Пронтера · Морок · Геффен · Пайон · Альберта · Излюд · Комодо · Умбала</p>
+        <p>Центральная и старейшая держава мира, правящая сердцем континента уже более тысячи лет. Столица —
+          <strong>Пронтера</strong> (<em class="lat">Prontera</em>), белокаменный город-крепость с
+          собором Одина, Церковью Пронтеры и Рыцарством короля. Главное божество королевства — <strong>Один</strong>.</p>
+        <p><strong>Основание.</strong> Давным-давно на континент явился змей <strong>Ёрмунганд</strong>
+          (<em class="lat">Jormungandr</em>) и вверг мир в хаос. <strong>Семь воинов</strong> прогнали чудовище
+          и спасли Мидгард; с возвращением мира они основали королевство и избрали первым королём
+          <strong>Тристана Гэболга I</strong> (<em class="lat">Tristan Gaebolg I</em>).</p>
+        <p><strong>Наши дни.</strong> Правит <strong>Тристан Гэболг III</strong> — 36-й потомок рода, среди
+          прочего запретивший алкоголь во всём королевстве. С его линией связан один из самых загадочных
+          сюжетов игры — тайна Безымянного острова (Nameless Island).</p>
+      </div>
+
+      <div class="region">
+        <div class="head"><h3>Республика Швальцвальд</h3><span class="tag">Технократия · Рекенбер</span></div>
+        <p class="cities">Джуно (парящая столица) · Айнброх · Лайтхальцен</p>
+        <p>Северная промышленная держава — родина науки, магической механики и корпораций. Её столица
+          <strong>Джуно</strong> парит в воздухе, удерживаемая осколком <strong>Сердца Имира</strong>;
+          здесь же — академия Sage и исследования древних технологий.</p>
+        <p><strong>Рекенбер и Био-лаборатории.</strong> Коммерческий центр республики, <strong>Лайтхальцен</strong>
+          (<em class="lat">Lighthalzen</em>), контролируется крупнейшей корпорацией <strong>Рекенбер</strong>
+          (<em class="lat">Rekenber</em>). Под сияющим городом скрыта <strong>Соматологическая лаборатория</strong>
+          (Bio-Labs), где ведутся тайные «эксперименты над жизнью» — опыты над людьми. На нижних этажах правит
+          безумный учёный <strong>Волчев</strong> (<em class="lat">Wolchev</em>).</p>
+        <blockquote>Говорят, что монстры этого подземелья — озлобленные духи людей, над которыми ставили опыты,
+          а тела сбросили на нижний уровень.<cite>iRO Wiki, Somatology Laboratory (пересказ)</cite></blockquote>
+        <p>Пятьсот лет назад <strong>Зенит Цертер Лайтхаль</strong> основал здесь лабораторию Lighthal; позже
+          Рекенбер выкупил окрестные деревни и отстроил на их месте нынешний город. Контраст сияющего фасада и
+          подземного ужаса — фирменная тема швальцвальдского лора.</p>
+      </div>
+
+      <div class="region">
+        <div class="head"><h3>Святая земля Арунафельц</h3><span class="tag">Теократия · Фрейя</span></div>
+        <p class="cities">Рахель (столица) · Веинс</p>
+        <p>Затворническое религиозное государство, управляемое единственным <strong>Папой</strong> и
+          поклоняющееся богине <strong>Фрейе</strong> (<em class="lat">Freyja</em>). В столице <strong>Рахель</strong>
+          (<em class="lat">Rachel</em>) стоит Великий храм Фрейи — <strong>Сессрумнир</strong>
+          (<em class="lat">Sessrumnir</em>), откуда Папа правит из «Небесного сада».</p>
+        <p><strong>История веры.</strong> Около тысячи лет назад норманнские алхимики из Рун-Мидгартс пришли
+          сюда с долгим паломничеством; «святые слова Фрейи» преобразили жизнь коренного народа земли Раэль.</p>
+        <p><strong>Трагедия Фрейи.</strong> Когда-то Фрейя была благой богиней, любившей всё живое. Но её муж
+          <strong>Один</strong> предал её и изгнал из Асгарда — и, преданная тем, кому доверяла больше всех, она
+          обратилась в <strong>богиню разрушения</strong>. Эта двойственность питает внутренние конфликты
+          Арунафельц и его напряжённое соседство с Республикой Швальцвальд.</p>
+      </div>
+
+      <div class="region ember">
+        <div class="head"><h3>Морок и падение Сатана Морока</h3><span class="tag">Демон · Муспельхейм</span></div>
+        <p class="cities">Морок · Замок Морока · Храм Демонического бога</p>
+        <p>Под пустынным городом <strong>Морок</strong> (<em class="lat">Morocc</em>) тысячелетиями был заточён
+          <strong>Сурт</strong> (<em class="lat">Surt</em>) — огненный ётун, известный как <strong>Сатан Морок</strong>.
+          В Тысячелетней войне он вёл легион огненных демонов из <strong>Муспельхейма</strong>, чтобы сжечь Мидгард,
+          и был повержен.</p>
+        <p><strong>Печать Танатоса.</strong> Около шести веков назад Сурт возвёл гигантскую башню, связавшую
+          Мидгард с Муспельхеймом — портал для его демонов. На вершине его встретил одинокий воин
+          <strong>Танатос</strong> (<em class="lat">Thanatos</em>). Они бились десять дней и ночей, «раскалывая
+          небеса и землю»; Танатос запечатал ётуна под замком Морока.</p>
+        <p><strong>Крах печати.</strong> Печать держалась волей <strong>Иггдрасиля</strong>: пока древо удерживало
+          её, Сурт был бессилен. Тогда демон стал слать шёпот дракону-хранителю <strong>Нидхёгг</strong>
+          (<em class="lat">Nidhoggr</em>), чтобы разорвать её связь с Мировым древом. В год <strong>A.W. 997</strong>
+          культисты каждое полнолуние приносили в замке Морока в жертву детей, пытаясь освободить Сурта; гильдия
+          ассасинов раскрыла заговор и сорвала ритуал — но было поздно.</p>
+        <blockquote>В Эпизоде 12.1 Морок вырывается из ослабленной печати — но, раненный, бежит в иное измерение,
+          открывая дорогу к Новому Свету.<cite>Сюжет Ep 12, iRO / WarpPortal (пересказ)</cite></blockquote>
+      </div>
+
+      <div class="region aurora">
+        <div class="head"><h3>Новый Свет: Sapha и Laphine</h3><span class="tag">За краем мира</span></div>
+        <p class="cities">Эль Дикастес · Мануук · Сплендид · Бифрост · Мора</p>
+        <p>Преследуя бежавшего Морока, герои открывают <strong>Новый Свет</strong> (<em class="lat">Ash Vacuum</em>) —
+          неизведанный континент за краем известного мира, населённый нечеловеческими расами.</p>
+        <p><strong>Sapha.</strong> Потомки <strong>Хвергельмира</strong>, укоренившиеся в разливе крови Имира.
+          Их поразила хроническая болезнь: со временем они <strong>каменеют, будто старое дерево</strong>.
+          Замедлить недуг помогают инъекции очищенной руды <strong>брадиум</strong> (<em class="lat">Bradium</em>) —
+          и вся их общинная, кастовая цивилизация держится на этом истощающемся ресурсе. Столица — горная
+          <strong>Эль Дикастес</strong> (<em class="lat">El Dicastes</em>) во главе со старейшиной Равайлем.</p>
+        <p><strong>Laphine.</strong> Народ фей из леса Бифрост. Между Sapha и Laphine вспыхивает война — феи
+          атакуют рудник Sapha близ Мануука, и авантюристы оказываются меж двух огней. Именно здесь мир RO
+          окончательно перерастает завязку «трёх рас», разворачиваясь в полноценную космологию.</p>
+      </div>
+
+      <div class="region">
+        <div class="head"><h3>Поздняя скандинавская арка</h3><span class="tag">Ep 16–21 · новейший канон</span></div>
+        <p class="cities">Гласт Хейм · Issgard / Йотунхейм · Ледяной замок · Luna Poma</p>
+        <p>Новейшие эпизоды корейского сервера возвращают историю к её скандинавским корням — и, что важно,
+          прямо к <strong>эпохе основания королевства</strong>. <strong>Terra Gloria</strong> (Ep 16) — заговор
+          вокруг похищенной священной короны, тянущийся через Гласт Хейм и Республику. <strong>Issgard</strong>
+          (Ep 19) — ледяная страна снежных цветов, отсылка к Йотунхейму. <strong>«The Undying»</strong> (Ep 20) —
+          культ змея <strong>Ёрмунганда</strong> в Ледяном замке.</p>
+        <p>Кульминация — <strong>«Age of Heroes»</strong> (Ep 21, 2026): маг <strong>Нилем</strong>
+          (<em class="lat">Nilem</em>) расследует разрыв измерения, и герои переносятся <strong>в прошлое, в эпоху
+          до основания Рун-Мидгартс</strong>, где сходятся с сектой Ёрмунганда в древних Альберте и Luna Poma.
+          Круг замыкается: новейший сюжет смыкается с мифом об основании королевства семью воинами.</p>
+      </div>
+
+      <div class="region">
+        <div class="head"><h3>Doram и культурные регионы</h3><span class="tag">Расширения мира</span></div>
+        <p class="cities">Lasagna · Амацу · Гонрён · Аюттхайя · Умбала</p>
+        <p><strong>Lasagna</strong> (Ep 17.1) — родина расы <strong>Дорам</strong> (кошколюди, игровой класс
+          Summoner), связанная с сюжетной аркой «Illusion». Отдельный пласт мира — <strong>культурные регионы</strong>,
+          вдохновлённые реальными странами: <strong>Амацу</strong> (Япония), <strong>Гонрён</strong> (Китай),
+          <strong>Аюттхайя</strong> (Таиланд), племенная <strong>Умбала</strong>. Они расширяют географию Мидгарда,
+          добавляя локальные мифологии поверх скандинавского каркаса.</p>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- 6. TIMELINE -->
+    <section id="timeline">
+      <div class="read">
+        <div class="eyebrow">Раздел 06 · Хронология</div>
+        <h2>Таймлайн: от мифа до Эпизода 21</h2>
+        <p class="lede">Сюжет RO раскрывался «эпизодами» — крупными обновлениями kRO, каждое из которых
+          добавляло регион и главу истории. Ниже — мифологические вехи и ключевые эпизоды вплоть до
+          новейшего канона. Внутриигровые даты приводятся в летоисчислении <em class="lat">A.W.</em></p>
+      </div>
+      <div class="timeline">
+        <div class="tl era"><div class="yr">Мифическая эпоха</div><h3>Сотворение мира</h3>
+          <p>Один сражает Имира и творит Мидгард из осколков его сердца. Иггдрасиль скрепляет реальность.</p></div>
+        <div class="tl era"><div class="yr">Мифическая эпоха</div><h3>Война трёх рас</h3>
+          <p>Долгая война Богов, Людей и Демонов завершается перемирием и разделом мира границами.</p></div>
+        <div class="tl era"><div class="yr">≈ 1000 лет назад</div><h3>Паломничество к Фрейе</h3>
+          <p>Норманнские алхимики несут веру в Фрейю в земли будущего Арунафельц.</p></div>
+        <div class="tl"><div class="yr">Древность</div><h3>Основание Рун-Мидгартс</h3>
+          <p>Ёрмунганд ввергает мир в хаос; семь воинов изгоняют змея и коронуют Тристана Гэболга I.</p></div>
+        <div class="tl ember"><div class="yr">≈ 600 лет назад</div><h3>Печать Танатоса</h3>
+          <p>Танатос побеждает Сурта после битвы в 10 дней и запечатывает ётуна под замком Морока.</p></div>
+        <div class="tl ember"><div class="yr">A.W. 997</div><h3>Кровавый ритуал в Мороке</h3>
+          <p>Культ приносит детей в жертву, пытаясь освободить Сурта; ассасины срывают ритуал.</p></div>
+        <div class="tl"><div class="yr">2002 · Ep 1</div><h3>Запуск: конец тысячи лет мира</h3>
+          <p>«Странный вой» с границ, катастрофы, агрессия монстров. Авантюристы выходят за осколками Имира.</p></div>
+        <div class="tl"><div class="yr">Ep 2–6</div><h3>Пронтера · Комодо · Джуно</h3>
+          <p>Раскрытие Рун-Мидгартс и Республики Швальцвальд; парящий город на осколке Сердца Имира.</p></div>
+        <div class="tl"><div class="yr">Ep 8–10</div><h3>Лайтхальцен и Био-лаборатории</h3>
+          <p>Тёмные тайны корпорации Рекенбер, эксперименты Волчева над людьми.</p></div>
+        <div class="tl"><div class="yr">Ep 10–11</div><h3>Арунафельц и Рахель</h3>
+          <p>Теократия Фрейи, конфликт с Швальцвальдом, история преданной богини.</p></div>
+        <div class="tl ember"><div class="yr">2007 · Ep 12</div><h3>Сатан Морок</h3>
+          <p>Совратив Нидхёгг, Сурт разрывает связь печати с Иггдрасилем и вырывается — раненный — в иное измерение.</p></div>
+        <div class="tl aurora"><div class="yr">Ep 13–14</div><h3>Новый Свет: Sapha и Laphine</h3>
+          <p>Ash Vacuum, Бифрост, война Sapha и Laphine, столица Эль Дикастес.</p></div>
+        <div class="tl"><div class="yr">2015–16 · Ep 16</div><h3>Terra Gloria</h3>
+          <p>«Пир героев» и похищение священной короны; интрига через Гласт Хейм и Республику.</p></div>
+        <div class="tl"><div class="yr">2018 · Ep 17</div><h3>Illusion · Lasagna (Doram)</h3>
+          <p>Иллюзорные подземелья и родина расы Дорам.</p></div>
+        <div class="tl"><div class="yr">2021–22 · Ep 18–19</div><h3>Direction of Prayer · Issgard</h3>
+          <p>Возврат к скандинавским корням: ледяная страна снежных цветов, отсылка к Йотунхейму.</p></div>
+        <div class="tl ember"><div class="yr">Ep 20</div><h3>The Undying</h3>
+          <p>Культ Ёрмунганда в Ледяном замке; предвестие возврата к мифу основания.</p></div>
+        <div class="tl now"><div class="yr">2026 · Ep 21</div><h3>Age of Heroes — новейший канон</h3>
+          <p>Путешествие в прошлое, в эпоху до основания Рун-Мидгартс: маг Нилем, секта Ёрмунганда, древние
+            Альберта и Luna Poma. Ep 22 публично ещё не задокументирован.</p></div>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- 7. GODS & FACTIONS -->
+    <section id="gods">
+      <div class="read">
+        <div class="eyebrow">Раздел 07 · Действующие лица</div>
+        <h2>Боги, фракции и расы</h2>
+        <p class="lede">Скандинавский пантеон в RO переосмыслен: боги здесь — не бесстрастные идолы, а
+          виновники завязки. Ниже — ключевые фигуры и силы мира.</p>
+        <h4>Боги и легендарные фигуры</h4>
+      </div>
+      <div class="cards c3">
+        <div class="card"><div class="role">Верховный бог</div><h3>Один<span class="lat">Odin</span></h3>
+          <p>Создатель Мидгарда, сразивший Имира. Главное божество Рун-Мидгартс. Его предательство Фрейи —
+            корень многих бед мира.</p></div>
+        <div class="card aurora"><div class="role">Богиня · Королева Валькирий</div><h3>Фрейя<span class="lat">Freyja</span></h3>
+          <p>Благая богиня, преданная и изгнанная Одином; обратилась в богиню разрушения. Покровительница
+            Арунафельц, глава Валькирий.</p></div>
+        <div class="card"><div class="role">Бог света</div><h3>Балдр<span class="lat">Baldur</span></h3>
+          <p>Самый любимый из богов, чьё пробуждение способно начать Рагнарёк. В манхве его реинкарнация — Хаос.</p></div>
+        <div class="card"><div class="role">Легендарный воин</div><h3>Танатос<span class="lat">Thanatos</span></h3>
+          <p>Одиночка, победивший Сурта и запечатавший его под Мороком ценой десятидневной битвы.
+            Его имя носят Башня и подземелье.</p></div>
+        <div class="card ember"><div class="role">Огненный ётун · демон</div><h3>Сурт / Сатан Морок<span class="lat">Surt</span></h3>
+          <p>Владыка Муспельхейма, дважды пытавшийся сжечь Мидгард. Освободился, совратив стража Иггдрасиля.</p></div>
+        <div class="card ember"><div class="role">Дракон-страж</div><h3>Нидхёгг<span class="lat">Nidhoggr</span></h3>
+          <p>Хранитель Иггдрасиля, чью связь с древом Сурт разорвал шёпотом — и тем сломал печать.</p></div>
+      </div>
+      <div class="read"><h4>Фракции, ордена и расы</h4></div>
+      <div class="cards c2">
+        <div class="card aurora"><div class="role">Небесные девы</div><h3>Валькирии<span class="lat">Valkyries</span></h3>
+          <p>«Избирающие павших»: решают, кто падёт в бою и вознесётся к Одину в Вальхаллу, ожидая последней
+            битвы Рагнарёка. Плетут судьбы воинов; их королева — Фрейя. В манхве — грозные преследовательницы героев.</p></div>
+        <div class="card ember"><div class="role">Корпорация</div><h3>Рекенбер<span class="lat">Rekenber Corp.</span></h3>
+          <p>Крупнейшая корпорация Республики Швальцвальд; за фасадом прогресса — Био-лаборатории и опыты
+            над людьми под руководством Волчева. Воплощение «тёмной науки» мира RO.</p></div>
+        <div class="card"><div class="role">Орден убийц</div><h3>Гильдия ассасинов<span class="lat">Assassins Guild</span></h3>
+          <p>Тайное братство, сорвавшее ритуал освобождения Сурта в Мороке. И в манхве, и в игре — важный
+            игрок «из тени».</p></div>
+        <div class="card"><div class="role">Церковь</div><h3>Церковь Одина<span class="lat">Prontera Church</span></h3>
+          <p>Духовный центр Рун-Мидгартс в Пронтере; готовит Аколитов, Священников и Монахов. Религиозный
+            противовес культу Фрейи в Арунафельц.</p></div>
+        <div class="card aurora"><div class="role">Раса Нового Света</div><h3>Sapha<span class="lat">Саф</span></h3>
+          <p>Потомки Хвергельмира, медленно каменеющие от древней болезни и зависимые от руды брадиум.
+            Общинная кастовая цивилизация Эль Дикастес.</p></div>
+        <div class="card aurora"><div class="role">Раса Нового Света</div><h3>Laphine и Doram<span class="lat">Лафины · Дорам</span></h3>
+          <p>Laphine — народ фей Бифроста, воюющий с Sapha. Doram — кошколюди из Lasagna, игровая раса
+            класса Summoner.</p></div>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- 8. CANON -->
+    <section id="canon">
+      <div class="read">
+        <div class="eyebrow">Раздел 08 · Осторожно, спойлеры канона</div>
+        <h2>Разночтения и противоречия</h2>
+        <p class="lede">«Единого» канона Ragnarok Online не существует. Три пласта истории писались в разное время
+          и разными людьми, а региональные версии игры переводили и меняли лор по-своему. Главные линии разлома:</p>
+        <div class="compare">
+          <div class="col a"><h4>Манхва</h4>
+            <p>История о <strong>Хаосе</strong> (реинкарнации Балдра), волчьем боге <strong>Фенрир</strong> и
+              надвигающемся Рагнарёке. Личная драма, преследование Валькириями, незавершённость из-за хиатуса.</p></div>
+          <div class="col b"><h4>Игра</h4>
+            <p>История об <strong>осколках Сердца Имира</strong>, трёх державах и падении <strong>Сурта</strong>.
+              Общий мир и часть имён (Локи, Фрея, Сара, Валькирии) — но сюжетно почти независимая линия.</p></div>
+        </div>
+        <h3>Где именно расходится</h3>
+        <p><strong>Персонажи-«тёзки».</strong> Локи, Фрея, Сара Ирине, Валькирии присутствуют в обоих
+          источниках, но их роли и судьбы не совпадают: манхва и игра используют один пантеон как общий словарь,
+          а не как единый сюжет.</p>
+        <p><strong>Происхождение Морока.</strong> Отождествление Сатана Морока с ётуном <strong>Суртом</strong>
+          из Муспельхейма — трактовка, сложившаяся и уточнявшаяся ретроспективно вокруг Эпизода 12; более ранние
+          материалы подавали фигуру Морока туманнее.</p>
+        <p><strong>Региональные версии.</strong> kRO, iRO (международный) и jRO местами по-разному переводят и
+          подают одни и те же события; часть текстов NPC со временем <strong>ретконилась</strong> — реплики
+          переписывались, а сюжетные детали корректировались от эпизода к эпизоду.</p>
+        <div class="note"><b>Как читать этот компендиум.</b> Внутриигровые события изложены по линии официального
+          сюжета Gravity и вики iRO/Ragnarök; сюжет манхвы — по канону комикса. Там, где источники расходятся,
+          это отмечено прямо, а не сглажено.</div>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- 9. SOURCES -->
+    <section id="sources" class="src">
+      <div class="read">
+        <div class="eyebrow">Раздел 09 · Аппарат</div>
+        <h2>Источники</h2>
+        <p class="lede">Сгруппированы по надёжности. Дословные цитаты в тексте взяты из официального сюжета
+          Gravity и вики; лор-пересказы помечены как пересказ.</p>
+        <h4>Приоритетные · канон и официальные</h4>
+        <ul>
+          <li>Официальный сюжет Ragnarok Online — <a href="https://renewal.playragnarok.com/gameguide/storyline.aspx">renewal.playragnarok.com/gameguide/storyline</a></li>
+          <li>iRO Wiki — <a href="https://irowiki.org/">irowiki.org</a> (Lighthalzen, Arunafeltz States, Rachel, El Dicastes, Continental Guard Quest, Terra Gloria)</li>
+          <li>Ragnarök Wiki (Fandom) — <a href="https://ragnarok.fandom.com/">ragnarok.fandom.com</a> (Rune-Midgarts, Prontera, Freyja, Surt, Sapha, Heart of Ymir, Tristan Gaebolg, Ragnarok [манхва])</li>
+          <li>Wikipedia — <a href="https://en.wikipedia.org/wiki/Ragnarok_(manhwa)">Ragnarok (manhwa)</a> · <a href="https://en.wikipedia.org/wiki/Lee_Myung-jin">Lee Myung-jin</a></li>
+          <li>Divine-Pride — <a href="https://www.divine-pride.net/">divine-pride.net</a> (тексты NPC и квестов: карта Yuno, Nillem, Sapha's Visit)</li>
+        </ul>
+        <h4>Вспомогательные · таймлайн и разборы</h4>
+        <ul>
+          <li>RO Wiki — <a href="https://ragnarok.wiki/Episodes_(Ragnarok_Online)">Episodes (Ragnarok Online)</a></li>
+          <li>Episode Updates — <a href="https://ragnarok.fandom.com/wiki/Episode_Updates_(RO)">ragnarok.fandom.com</a> · <a href="https://hazyforest.com/episodes:list">hazyforest.com/episodes</a></li>
+          <li>The ROGGH Library — <a href="https://roggh.com/">roggh.com</a> (разборы Ep 16 / 16.2 / 17.1)</li>
+          <li>HungryApp EN — <a href="https://global.hungryapp.co.kr/news_en/news_view.php?bcode=news&pid=121484">анонс Ep 21 «Age of Heroes»</a></li>
+          <li>WarpPortal Forums — <a href="https://forums.warpportal.com/">forums.warpportal.com</a> (сводки по Satan Morocc)</li>
+          <li>The Cutting Room Floor — <a href="https://tcrf.net/Ragnarok_Online/Changes/Lore">tcrf.net · Changes/Lore</a> (ретконы)</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Летопись Мидгарда · компендиум по лору Ragnarok Online</span>
+    <span>Составлено 2026 · факты — с перекрёстной проверкой источников</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- theme toggle ---- */
+  var btn = document.getElementById("themebtn");
+  function currentDark(){
+    var t = document.documentElement.getAttribute("data-theme");
+    if(t) return t === "dark";
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  if(btn){
+    btn.addEventListener("click", function(){
+      document.documentElement.setAttribute("data-theme", currentDark() ? "light" : "dark");
+    });
+  }
+
+  /* ---- active section in nav (IntersectionObserver) ---- */
+  var links = Array.prototype.slice.call(document.querySelectorAll("nav.toc a"));
+  var map = {};
+  links.forEach(function(a){ map[a.getAttribute("href").slice(1)] = a; });
+  var sections = Array.prototype.slice.call(document.querySelectorAll("main section"));
+  if("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          links.forEach(function(a){ a.classList.remove("active"); });
+          var a = map[e.target.id];
+          if(a) a.classList.add("active");
+        }
+      });
+    }, { rootMargin: "-40% 0px -55% 0px", threshold: 0 });
+    sections.forEach(function(s){ io.observe(s); });
+  }
+
+  /* ---- hero canvas: starfield + faint aurora ---- */
+  var cv = document.getElementById("sky");
+  if(cv && cv.getContext){
+    var ctx = cv.getContext("2d");
+    var stars = [], W=0, H=0, dpr = Math.min(window.devicePixelRatio||1, 2);
+    function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+    function resize(){
+      var r = cv.getBoundingClientRect();
+      W = r.width; H = r.height;
+      cv.width = Math.max(1, W*dpr); cv.height = Math.max(1, H*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      stars = [];
+      var n = Math.round(W*H/9000);
+      for(var i=0;i<n;i++){
+        stars.push({x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.4+.2,
+          a:Math.random()*.5+.2, tw:Math.random()*Math.PI*2, sp:Math.random()*.6+.15});
+      }
+    }
+    function draw(t){
+      ctx.clearRect(0,0,W,H);
+      var dark = currentDark();
+      /* aurora band */
+      var gold = css("--gold"), aur = css("--aurora");
+      var g = ctx.createRadialGradient(W*0.72, H*0.15, 10, W*0.72, H*0.15, Math.max(W,H)*0.7);
+      g.addColorStop(0, hexA(aur, dark?0.16:0.10));
+      g.addColorStop(0.5, hexA(gold, dark?0.06:0.05));
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+      /* stars */
+      for(var i=0;i<stars.length;i++){
+        var s = stars[i];
+        var tw = reduce ? s.a : s.a*(0.55+0.45*Math.sin(t*0.001*s.sp + s.tw));
+        ctx.beginPath();
+        ctx.fillStyle = hexA(gold, tw*(dark?0.9:0.5));
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill();
+      }
+    }
+    function hexA(hex, a){
+      hex = hex.replace('#','');
+      if(hex.length===3) hex = hex.replace(/(.)/g,'$1$1');
+      var n = parseInt(hex,16);
+      if(isNaN(n)) return "rgba(200,160,70,"+a+")";
+      return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+a+")";
+    }
+    var raf;
+    function loop(t){ draw(t); raf = requestAnimationFrame(loop); }
+    resize();
+    if(reduce){ draw(0); }
+    else { raf = requestAnimationFrame(loop); }
+    var to;
+    window.addEventListener("resize", function(){ clearTimeout(to); to=setTimeout(function(){ resize(); if(reduce) draw(0); }, 150); });
+  }
+})();
+</script>

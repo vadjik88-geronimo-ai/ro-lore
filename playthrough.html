@@ -1,0 +1,769 @@
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#F1EBDD; --bg-2:#E7DEC9; --bg-3:#EDE6D5;
+    --ink:#23190E; --ink-soft:#5B5140;
+    --gold:#9A6C1E; --gold-2:#B98A2B; --aurora:#276F6A; --ember:#A5361F;
+    --line:rgba(35,25,14,.14); --line-2:rgba(35,25,14,.08);
+    --shadow:0 1px 2px rgba(35,25,14,.06),0 10px 30px rgba(35,25,14,.07);
+    --font-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+    --font-body:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --font-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+    --maxread:70ch; --nav-w:272px;
+  }
+  @media (prefers-color-scheme: dark){:root{
+    --bg:#0B0F19; --bg-2:#131A28; --bg-3:#101622;
+    --ink:#ECE5D4; --ink-soft:#9E9884;
+    --gold:#E1B24C; --gold-2:#C99A38; --aurora:#63BCB3; --ember:#E27C60;
+    --line:rgba(225,178,76,.16); --line-2:rgba(225,178,76,.08);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 44px rgba(0,0,0,.5);
+  }}
+  :root[data-theme="light"]{
+    --bg:#F1EBDD;--bg-2:#E7DEC9;--bg-3:#EDE6D5;--ink:#23190E;--ink-soft:#5B5140;
+    --gold:#9A6C1E;--gold-2:#B98A2B;--aurora:#276F6A;--ember:#A5361F;
+    --line:rgba(35,25,14,.14);--line-2:rgba(35,25,14,.08);
+    --shadow:0 1px 2px rgba(35,25,14,.06),0 10px 30px rgba(35,25,14,.07);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0B0F19;--bg-2:#131A28;--bg-3:#101622;--ink:#ECE5D4;--ink-soft:#9E9884;
+    --gold:#E1B24C;--gold-2:#C99A38;--aurora:#63BCB3;--ember:#E27C60;
+    --line:rgba(225,178,76,.16);--line-2:rgba(225,178,76,.08);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 44px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);
+    font-size:18px;line-height:1.72;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  a{color:inherit}
+  ::selection{background:color-mix(in srgb,var(--gold) 34%,transparent)}
+  .skip{position:absolute;left:-999px;top:0;background:var(--gold);color:#111;padding:.6em 1em;z-index:100;border-radius:0 0 8px 0}
+  .skip:focus{left:0}
+
+  .shell{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:var(--nav-w) 1fr}
+  @media (max-width:920px){.shell{grid-template-columns:1fr}}
+
+  /* rail */
+  .rail{position:sticky;top:0;align-self:start;height:100vh;padding:32px 20px 32px 30px;
+    border-right:1px solid var(--line);display:flex;flex-direction:column;gap:20px;overflow-y:auto}
+  @media (max-width:920px){.rail{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line);overflow:visible}}
+  .brand{font-family:var(--font-display);font-weight:700;font-size:1.16rem;line-height:1.15}
+  .brand small{display:block;font-family:var(--font-ui);font-weight:600;font-size:.6rem;letter-spacing:.28em;
+    text-transform:uppercase;color:var(--gold);margin-bottom:.5em}
+  nav.toc{font-family:var(--font-ui);font-size:.84rem}
+  nav.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+  nav.toc a{display:flex;gap:.7em;align-items:baseline;text-decoration:none;color:var(--ink-soft);
+    padding:.4em .6em;border-radius:7px;transition:.18s}
+  nav.toc a .n{font-family:var(--font-mono);font-size:.72em;color:var(--gold);opacity:.75;min-width:2.2em}
+  nav.toc a:hover{color:var(--ink);background:var(--line-2)}
+  nav.toc a.active{color:var(--ink);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+  .rail-foot{margin-top:auto;font-family:var(--font-ui);font-size:.72rem;color:var(--ink-soft);line-height:1.5}
+  .kin{display:block;margin-top:.6em;color:var(--aurora);text-decoration:none;border-bottom:1px solid transparent}
+  .kin:hover{border-bottom-color:var(--aurora)}
+  .themebtn{margin-top:10px;font-family:var(--font-ui);font-size:.74rem;background:transparent;color:var(--ink-soft);
+    border:1px solid var(--line);border-radius:20px;padding:.45em 1em;cursor:pointer;transition:.18s}
+  .themebtn:hover{color:var(--ink);border-color:var(--gold)}
+  .themebtn:focus-visible,nav.toc a:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+
+  main{min-width:0;padding:0 clamp(20px,5vw,66px) 90px}
+
+  /* hero */
+  header.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);margin:0 clamp(-20px,-5vw,-66px) 0;
+    padding:clamp(52px,10vw,104px) clamp(20px,5vw,66px) clamp(34px,6vw,56px);background:var(--bg-3)}
+  #sky{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .hero-in{position:relative;max-width:60ch}
+  .hero-in .kicker{font-family:var(--font-ui);font-weight:700;font-size:.72rem;letter-spacing:.32em;
+    text-transform:uppercase;color:var(--gold)}
+  .hero-in h1{font-family:var(--font-display);font-weight:700;letter-spacing:-.015em;line-height:1.05;
+    font-size:clamp(2.3rem,6vw,4.1rem);margin:.3em 0 .35em;text-wrap:balance}
+  .hero-in h1 .accent{color:var(--gold)}
+  .hero-in .sub{font-size:clamp(1.02rem,2vw,1.22rem);color:var(--ink-soft)}
+  .hero-note{margin-top:1.6em;font-family:var(--font-ui);font-size:.8rem;color:var(--ink-soft);
+    border-left:3px solid var(--aurora);padding:.5em 0 .5em 1em;background:linear-gradient(90deg,color-mix(in srgb,var(--aurora) 8%,transparent),transparent)}
+
+  section{padding-top:70px;scroll-margin-top:20px}
+  .read{max-width:var(--maxread)}
+  p{margin:0 0 1.05em}
+  h2{font-family:var(--font-display);font-weight:700;font-size:clamp(1.6rem,3.2vw,2.35rem);line-height:1.12;
+    letter-spacing:-.01em;margin:.15em 0 .15em;text-wrap:balance}
+  h3{font-family:var(--font-display);font-weight:700;font-size:1.25rem;margin:1.5em 0 .35em;text-wrap:balance}
+  strong{color:var(--ink);font-weight:700}
+  em.lat{font-style:italic;color:var(--ink-soft)}
+  .lede{font-size:1.12rem;color:var(--ink-soft)}
+  .sec-rule{height:1px;background:linear-gradient(90deg,var(--gold),transparent);border:0;margin:0;opacity:.45}
+
+  .eyebrow{font-family:var(--font-ui);font-weight:700;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--gold);display:flex;align-items:center;gap:.7em;margin-bottom:.5em;flex-wrap:wrap}
+  .eyebrow .ep{font-family:var(--font-mono);letter-spacing:.02em;color:var(--ink-soft);text-transform:none;
+    border:1px solid var(--line);border-radius:20px;padding:.15em .7em;font-weight:600}
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--gold);opacity:.7}
+
+  /* act number spine */
+  .actnum{font-family:var(--font-display);font-weight:700;font-size:.9rem;color:var(--gold);
+    letter-spacing:.06em;margin-bottom:.1em}
+
+  /* reveal callout — "что узнаёт игрок" */
+  .reveal{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:0 12px 12px 0;
+    background:var(--bg-2);box-shadow:var(--shadow);padding:15px 20px;margin:1.3em 0}
+  .reveal .lbl{font-family:var(--font-ui);font-weight:700;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--gold);display:flex;align-items:center;gap:.5em;margin-bottom:.35em}
+  .reveal p{margin:0;font-size:.96rem;color:var(--ink-soft)}
+  .reveal.aurora{border-left-color:var(--aurora)} .reveal.aurora .lbl{color:var(--aurora)}
+  .reveal.ember{border-left-color:var(--ember)} .reveal.ember .lbl{color:var(--ember)}
+
+  /* quest ledger */
+  .ledger{border:1px solid var(--line);border-radius:12px;background:var(--bg-3);padding:6px 4px;margin:1.3em 0}
+  .ledger .cap{font-family:var(--font-ui);font-weight:700;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--gold);padding:10px 16px 6px}
+  .q{display:grid;grid-template-columns:auto 1fr;gap:.9em;align-items:baseline;padding:8px 16px;border-top:1px solid var(--line-2)}
+  .q .ep{font-family:var(--font-mono);font-size:.72rem;font-weight:600;color:var(--aurora);
+    border:1px solid color-mix(in srgb,var(--aurora) 40%,var(--line));border-radius:6px;padding:.12em .5em;white-space:nowrap;
+    font-variant-numeric:tabular-nums;text-align:center;min-width:5.2em}
+  .q .qn{font-size:.95rem}
+  .q .qn b{font-family:var(--font-body);font-weight:700;color:var(--ink)}
+  .q .qn span{color:var(--ink-soft);font-size:.9rem}
+  .q .side{font-family:var(--font-ui);font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:5px;padding:.05em .4em;margin-left:.5em;vertical-align:.12em}
+
+  /* dramatis personae */
+  .cast{border:1px solid var(--line);border-radius:12px;background:var(--bg-2);box-shadow:var(--shadow);
+    padding:14px 18px 16px;margin:1.3em 0}
+  .cast .cap{font-family:var(--font-ui);font-weight:700;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:.2em;display:flex;align-items:center;gap:.5em}
+  .cast ul{list-style:none;margin:.5em 0 0;padding:0;display:flex;flex-direction:column;gap:.5em}
+  .cast li{font-size:.93rem;line-height:1.5;padding-left:1em;position:relative}
+  .cast li::before{content:"·";position:absolute;left:0;color:var(--gold);font-weight:700}
+  .cast .nm{font-weight:700;color:var(--ink)}
+  .cast .nm .lat{font-family:var(--font-ui);font-weight:600;font-size:.72rem;color:var(--ink-soft);margin-left:.35em}
+  .cast .rl{font-family:var(--font-ui);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);
+    border:1px solid var(--line);border-radius:20px;padding:.05em .55em;margin:0 .4em;vertical-align:.1em;white-space:nowrap}
+  .cast .ds{color:var(--ink-soft)}
+  .cast.ember .cap,.cast.ember .rl{color:var(--ember)} .cast.ember .li::before{color:var(--ember)}
+
+  blockquote{margin:1.3em 0;padding:.15em 0 .15em 1.25em;border-left:3px solid var(--gold);
+    font-family:var(--font-display);font-style:italic;font-size:1.1rem;color:var(--ink)}
+  blockquote cite{display:block;margin-top:.5em;font-family:var(--font-ui);font-style:normal;
+    font-size:.72rem;letter-spacing:.05em;color:var(--ink-soft)}
+  blockquote cite::before{content:"— "}
+
+  /* threads recap grid */
+  .threads{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.4em 0}
+  @media (max-width:680px){.threads{grid-template-columns:1fr}}
+  .thread{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg-2);box-shadow:var(--shadow)}
+  .thread h3{margin:0 0 .3em;font-size:1.1rem}
+  .thread .tag{font-family:var(--font-ui);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .thread p{margin:.2em 0 0;font-size:.92rem;color:var(--ink-soft)}
+  .thread.ember .tag{color:var(--ember)} .thread.aurora .tag{color:var(--aurora)}
+
+  .dropcap::first-letter{font-family:var(--font-display);float:left;font-size:3.3em;line-height:.78;
+    padding:.05em .12em 0 0;color:var(--gold);font-weight:700}
+
+  footer{border-top:1px solid var(--line);padding:26px 0;margin-top:30px;
+    font-family:var(--font-ui);font-size:.76rem;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:.6em 1.4em;justify-content:space-between}
+</style>
+
+<a class="skip" href="#prologue">К повествованию</a>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="brand"><small>Ragnarok Online · прохождение</small>Сага Мидгарда</div>
+    <nav class="toc" aria-label="Акты">
+      <ol>
+        <li><a href="#prologue"><span class="n">—</span>Пролог</a></li>
+        <li><a href="#act1"><span class="n">I</span>Королевство и Древо</a></li>
+        <li><a href="#act2"><span class="n">II</span>Швальцвальд и наука</a></li>
+        <li><a href="#act3"><span class="n">III</span>Вера, лёд, проклятие</a></li>
+        <li><a href="#act4"><span class="n">IV</span>Пробуждение бога-демона</a></li>
+        <li><a href="#act5"><span class="n">V</span>Новый Свет</a></li>
+        <li><a href="#act6"><span class="n">VI</span>Наследие и корона</a></li>
+        <li><a href="#act7"><span class="n">VII</span>Иллюзия и молитва</a></li>
+        <li><a href="#act8"><span class="n">VIII</span>Возвращение змея</a></li>
+        <li><a href="#epilogue"><span class="n">—</span>Эпилог: нити</a></li>
+      </ol>
+    </nav>
+    <div class="rail-foot">
+      Пересказ строго по канону игры, в порядке открытия игроком. Манхва — только там, где вошла в игру.
+      <a class="kin" href="https://claude.ai/code/artifact/1d6cc179-09ae-403c-a9db-2cb7d5f98b89" id="reflink">↗ Справочник по миру (космогония, регионы, фракции)</a>
+      <button class="themebtn" id="themebtn" type="button">Сменить тему</button>
+    </div>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <canvas id="sky" aria-hidden="true"></canvas>
+      <div class="hero-in">
+        <div class="kicker">Хроника авантюриста</div>
+        <h1>Сага <span class="accent">Мидгарда</span>: история, которую проходишь</h1>
+        <p class="sub">Единый сюжет Ragnarok Online так, как его открывает игрок — эпизод за эпизодом,
+          цепочка квестов за цепочкой. Кто действует, что делает, что ты узнаёшь на каждом шаге.
+          Восемь актов от первых шагов в Пронтере до путешествия в эпоху основания королевства.</p>
+        <div class="hero-note">Все разночтения трактуются так, как их трактует игра. Названия квестов и
+          эпизоды указаны в «реестрах» под каждой главой. Осторожно: сплошные спойлеры.</div>
+      </div>
+    </header>
+
+    <!-- PROLOGUE -->
+    <section id="prologue">
+      <div class="read">
+        <div class="eyebrow">Пролог <span class="ep">завязка</span></div>
+        <h2>Один из многих</h2>
+        <p class="dropcap">Ты приходишь в Мидгард не героем пророчества, а <strong>авантюристом</strong> —
+          одним из тысяч, кого выманила на дороги беда. Тысяча лет мира между Богами, Людьми и Демонами
+          подошла к концу: с границ, что разделяли три расы, донёсся <strong>странный вой</strong>, мирные
+          звери озлобились, землю рвут землетрясения. Официальный текст игры не оставляет иллюзий — многими,
+          кто вышел в путь, движет не долг, а жажда наживы.</p>
+        <p>История, которую ты соберёшь по крупицам за сотни квестов, не подаётся единым сюжетом. Она рассыпана
+          по репликам NPC, дневникам, призракам и руинам. Собери её — и увидишь одну большую спираль: всё
+          вращается вокруг <strong>Сердца Имира</strong>, древнего змея <strong>Ёрмунганда</strong> и
+          преданной богини <strong>Фрейи</strong>. Пройдём этот путь так, как идёт по нему игрок.</p>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- ACT I -->
+    <section id="act1">
+      <div class="read">
+        <div class="actnum">Акт I</div>
+        <div class="eyebrow">Королевство и Древо <span class="ep">Ep 1–6</span></div>
+        <h2>Королевство, что забыло свою историю</h2>
+        <p class="lede">Где и когда. Путь начинается в <strong>Королевстве Рун-Мидгартс</strong> — старейшей
+          державе Мидгарда, что правит центром континента больше тысячи лет, — в конце той самой тысячи лет мира.
+          Её столица, белокаменная <strong>Пронтера</strong>, стоит вокруг собора <strong>Одина</strong>, и здесь
+          же — Церковь Пронтеры и Рыцарство короля.</p>
+        <p><strong>Почему королевство вообще возникло.</strong> Об этом в самом начале не говорят прямо, но лор
+          проговаривается позже: давным-давно на континент явился змей <strong>Ёрмунганд</strong> и вверг мир в
+          хаос; <strong>семь воинов</strong> прогнали чудовище и в благодарность за спасённый мир основали
+          королевство, короновав первым королём <strong>Тристана Гэболга I</strong>. Запомни этот змей — вся сага
+          в итоге вернётся к нему (Акт VIII). А пока ты — новичок в мире, который своих корней почти не помнит.</p>
+
+        <h3>Города, которые сами и есть история</h3>
+        <p>Ранние эпизоды не дают «главного квеста»: сюжет спрятан в побочных цепочках и в самих подземельях,
+          если приглядеться, кто эти монстры и откуда.</p>
+        <p><strong>Пайон</strong> — тихая деревня лучников, чьи пещеры кишат нежитью. За этим стоит трагедия.
+          <strong>Бонгун</strong>, сын вождя Пайона, любил подругу детства <strong>Мунак</strong>. Деревня
+          богатела — и в увлечении прогрессом <strong>забыла своё божество</strong>. В наказание божество прокляло
+          Бонгуна болезнью и подняло мертвецов в пещере Пайона. Шаман сказал: исцелить его может лишь брак с Мунак —
+          они поженились, и хворь ушла. Но Бонгуна отправили в отряд, что штурмовал пещеру, чтобы уничтожить
+          источник нежити, — и он погиб. Мунак, вопреки запрету, прокралась искать его, была убита нежитью и
+          поднята лунным светом. <em class="lat">Почему это важно:</em> монстры, которых ты фармишь, — это история
+          о любви и о том, чем грозит забвение богов. Ровно тот же грех — забыть прошлое — и оборвал тысячу лет мира.</p>
+        <p><strong>Морок</strong> (пока ещё целый город) хранит <strong>пирамиды</strong>. В них покоится
+          древняя империя царя <strong>Осириса</strong>, которого отравил завистливый брат <strong>Сет</strong>.
+          Гробницу возвёл <strong>Балтазар Хатсан</strong>, владыка Морока. Но Осирис не спит спокойно: Валькирия
+          <strong>Химмельмец</strong> воскресила его — не царём, а командиром демонов с Клинком Отчаяния. Игрок
+          пока не знает этого имени; он встретит Химмельмец во всей силе гораздо позже (Акт V). <strong>Геффен</strong>,
+          город магии, гордится Академией магов в своей Башне — и прячет под собой Геффению, память о запретных
+          искусствах. А у <strong>Орочьей деревни</strong> своя война: орочий герой <strong>Orc Hero</strong>
+          некогда вёл орду против людей-норманнов.</p>
+
+        <h3>Дерево, что уходит в мир мёртвых</h3>
+        <p>Первую настоящую мифологическую нить даёт юг — племя <strong>Утан</strong> (Wootan) в
+          <strong>Умбале</strong>: люди в масках, что поклоняются Древу-Матери. Их <strong>шаман</strong> отпирает
+          дверь, лишь если вложить самоцветы в глазницы черепа. Главное же — само <strong>Древо Умбала</strong>
+          оказывается частью <strong>Иггдрасиля</strong>: через него спускаются к <strong>Источнику Хвергельмир</strong>,
+          самому стволу мирового древа, а ритуальный прыжок с лианы открывает путь в <strong>Нифльхейм</strong>,
+          страну мёртвых. С деревом связано пророчество, которое станет ключом ко всей второй половине саги:</p>
+        <blockquote>Люди, ведомые алчностью, обретут сокровище. Но те, кто не таков, будут выведены в новый мир.
+          <cite>Легенда Древа Умбала</cite></blockquote>
+
+        <h3>Знак: смертный, отмеченный богами</h3>
+        <p>Здесь же берёт начало один из старейших и самых «божественных» квестов — <strong>«The Sign»</strong>
+          (вышел в 2004–2005 частями). Кто и зачем: археолог <strong>Metz Brayde</strong> объявляет о находке и
+          испытывает искателя; через древние языки, странствие в Нифльхейм и выбор между <strong>Serin</strong> и
+          <strong>Kirkena</strong> (кому отдать <strong>Символ Девяти миров</strong>) ты в итоге получаешь у
+          Валькирии <strong>Sandra</strong> в Храме Валькирий сам <strong>«Знак»</strong> — доказательство, что ты
+          <strong>Избранник богов</strong>, и пропуск в <strong>Валгаллу</strong>. Впервые простой авантюрист
+          напрямую связан с миром богов.</p>
+
+        <div class="reveal">
+          <div class="lbl">◈ Что узнаёшь в этом акте</div>
+          <p>Мир куда старше и мрачнее, чем кажется новичку: за каждым «обычным» подземельем — чья-то трагедия
+            (Пайон, Морок), а забвение прошлого — не фон, а прямая причина бед. Дерево Умбала связывает Мидгард с
+            Иггдрасилем и миром мёртвых, а «Знак» впервые роднит смертного с богами и Валгаллой.</p>
+        </div>
+
+        <div class="cast">
+          <div class="cap">◭ Действующие лица</div>
+          <ul>
+            <li><span class="nm">Тристан Гэболг I</span><span class="rl">король-основатель</span><span class="ds">первый монарх Рун-Мидгартс, коронованный семью воинами после изгнания Ёрмунганда.</span></li>
+            <li><span class="nm">Бонгун и Мунак</span><span class="rl">Пайон</span><span class="ds">влюблённые, чью деревню прокляло забытое божество; ныне — нежить пещер Пайона.</span></li>
+            <li><span class="nm">Осирис и Сет <span class="lat">Osiris · Set</span></span><span class="rl">Морок</span><span class="ds">древний царь пирамид и брат-отравитель; Осирис воскрешён как демон.</span></li>
+            <li><span class="nm">Химмельмец <span class="lat">Himmelmez</span></span><span class="rl">Валькирия · предвестие</span><span class="ds">воскресила Осириса; её настоящая роль откроется в Акте V.</span></li>
+            <li><span class="nm">Шаман Утан</span><span class="rl">Умбала</span><span class="ds">хранитель Древа-Матери, связывающего Мидгард с Иггдрасилем.</span></li>
+            <li><span class="nm">Metz Brayde</span><span class="rl">археолог</span><span class="ds">даёт начало квесту «Знак»; одержим древними тайнами.</span></li>
+            <li><span class="nm">Sandra</span><span class="rl">Валькирия</span><span class="ds">в Храме Валькирий вручает «Знак» — знак избранничества и пропуск в Валгаллу.</span></li>
+          </ul>
+        </div>
+
+        <div class="ledger">
+          <div class="cap">Реестр главы</div>
+          <div class="q"><span class="ep">Ep 1</span><span class="qn"><b>Пайон · нежить пещер</b><span class="side">side-lore</span> — <span>трагедия Бонгуна и Мунак; кара за забытое божество</span></span></div>
+          <div class="q"><span class="ep">Ep 1</span><span class="qn"><b>Морок · пирамиды</b><span class="side">side-lore</span> — <span>империя Осириса, брат Сет; воскрешение Химмельмец</span></span></div>
+          <div class="q"><span class="ep">Ep 1</span><span class="qn"><b>Геффен · Академия магов</b><span class="side">side-lore</span> — <span>город магии и запретная Геффения; орочья война (Orc Hero)</span></span></div>
+          <div class="q"><span class="ep">Ep 5–6</span><span class="qn"><b>Understanding the Utan / Tree of Umbala</b> — <span>племя Утан; дерево = ствол Иггдрасиля; путь в Нифльхейм; пророчество о новом мире</span></span></div>
+          <div class="q"><span class="ep">cross-ep</span><span class="qn"><b>The Sign</b> — <span>Metz Brayde → Валькирия Sandra; Символ Девяти миров; «Знак» — избранничество и пропуск в Валгаллу</span></span></div>
+        </div>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- ACT II -->
+    <section id="act2">
+      <div class="read">
+        <div class="actnum">Акт II</div>
+        <div class="eyebrow">Швальцвальд и наука <span class="ep">Ep 6, 8–10</span></div>
+        <h2>Республика, что построила рай на костях</h2>
+        <p class="lede">Где и когда. За <strong>Асгардскими горами</strong>, к северу от королевства, лежит
+          <strong>Республика Швальцвальд</strong> — держава науки, паровых машин и корпораций. Сюда игрок приходит,
+          повзрослев: это земля, где раскрывается устройство самого мира — и его цена.</p>
+
+        <h3>Джуно: тайна мироздания и первая кража</h3>
+        <p>Столица <strong>Джуно</strong> парит в воздухе, и в <strong>Замке Мудрецов</strong> ты узнаёшь почему.
+          Открыв <strong>Книгу Имира</strong> (её изучают будущие Мудрецы-Sage), герой читает главную тайну: когда
+          <strong>Один</strong> творил мир, материалом ему послужило <strong>Сердце Имира</strong>, — и именно его
+          <strong>осколок держит Джуно над землёй</strong>. Но осколок здесь не один и не в покое: Валькирия
+          <strong>Сара Ирине</strong>, одна из двенадцати дев Фрейи, <strong>похитила фрагмент Сердца из
+          городских хранилищ</strong>, и след реликвии тянется дальше по республике. <em class="lat">Кто, что и
+          зачем:</em> за осколками, на которых стоит мир, охотятся уже и боги — задолго до того, как ты поймёшь,
+          насколько это опасно.</p>
+        <p>Именно в Джуно, достигнув предела сил, герой проходит <strong>перерождение</strong>
+          (<em class="lat">Transcendence</em>): через <strong>Сердце Имира</strong> его переносит в саму
+          <strong>Валгаллу</strong>, где <strong>Валькирия</strong> возрождает воина заново. Это не метафора —
+          персонаж буквально стоит в чертоге павших, и мир богов из легенды делается местом, где ты был лично.</p>
+
+        <h3>Айнброх: дым индустрии</h3>
+        <p>Севернее дымит <strong>Айнброх</strong> — закопчённый промышленный город, и рядом шахтёрский
+          <strong>Айнбех</strong>. Его отец-основатель, <strong>Штраленштайн</strong> (<em class="lat">Strahlenstein</em>),
+          самый почитаемый человек в истории Швальцвальда: он продвинул <strong>паровой двигатель</strong> и открыл
+          минералы-топливо, начав Индустриальную эпоху республики. У прогресса тут буквальная цена: с каждым
+          выполненным делом <strong>уровень загрязнения растёт</strong>, и когда он критический, ядовитый газ гонит
+          жителей прятаться. А над всем этим ходит <strong>дирижабль</strong> (Ep 10), связавший города республики;
+          в одном из его рейсов ты помогаешь члену экипажа <strong>Kain Himere</strong> воссоединиться с давно
+          потерянной дочерью.</p>
+
+        <h3>Лайтхальцен: стена между раем и адом</h3>
+        <p>Сердце изнанки — <strong>Лайтхальцен</strong>, сияющий торговый город, отделивший стеной и стражей свои
+          <strong>трущобы</strong>. Эти трущобы — остатки деревень, которые <strong>корпорация Рекенбер</strong>
+          скупила под застройку; корпорация напоказ содержит программу занятости и жертвует 5% прибыли на
+          благотворительность — и при этом запрещает горожанам вообще заходить к беднякам. Квест
+          <strong>«Friendship»</strong> (через жителей <strong>Maku</strong> и <strong>Digotz</strong>) впервые
+          проводит тебя за эту стену.</p>
+        <p>А под самим городом — то, что Рекенбер прячет глубже всего: <strong>Соматологическая лаборатория</strong>
+          (Bio-Labs). Бывший исследователь <strong>Fishbone</strong> открывает вход, и внизу обнаруживаются
+          <strong>тайные опыты над людьми</strong> под началом безумного учёного <strong>Волчева</strong>
+          (<em class="lat">Wolchev</em>). Монстры этого подземелья, как выясняется, — <strong>озлобленные духи
+          подопытных</strong>, чьи тела сбрасывали на нижний уровень.</p>
+
+        <h3>Киль Хайр: месть, что делает детей-убийц</h3>
+        <p>Самая личная трагедия республики — <strong>квест Киля Хайра</strong>. Изобретатель
+          <strong>Kiel Hyre</strong> полюбил женщину <strong>Ellisia</strong>, но её сердце принадлежало богачу из
+          старинной семьи Джуно, <strong>James Rossimer</strong>. После смерти Эллисии Киль, снедаемый местью,
+          без колебаний слился с <strong>Рекенбер</strong> — лишь бы заставить Россимеров заплатить. Его сын,
+          <strong>Kiel Jr.</strong>, пошёл дальше: он тайно перепрошивал роботов третьего поколения в машины для
+          убийства и прятал их в <strong>Академии Киля Хайра</strong>, где те «учились быть людьми». Девочка-робот
+          <strong>Elly</strong> сумела воспротивиться перепрошивке — и, доверившись тебе, просит отнести печенье
+          «дедушке» Килю. Развязка ждёт в подземной лаборатории у Джуно, где буйствует <strong>Kiel-D-01</strong>.</p>
+
+        <div class="reveal">
+          <div class="lbl">◈ Что узнаёшь в этом акте</div>
+          <p>Мир стоит на Сердце Имира — и за его осколками уже охотятся Валькирии; герой сам однажды стоит в
+            Валгалле. А «цивилизованный» Швальцвальд куплен дорого: индустрия травит воздух, а под сияющим
+            Лайтхальценом Рекенбер ставит опыты на людях, и даже любовь здесь оборачивается фабрикой убийц.</p>
+        </div>
+
+        <div class="cast">
+          <div class="cap">◭ Действующие лица</div>
+          <ul>
+            <li><span class="nm">Сара Ирине <span class="lat">Sarah Irine</span></span><span class="rl">Валькирия · вор</span><span class="ds">одна из двенадцати дев Фрейи; похитила осколок Сердца Имира из хранилищ. Ещё вернётся (Акт VI).</span></li>
+            <li><span class="nm">Штраленштайн <span class="lat">Strahlenstein</span></span><span class="rl">Айнброх</span><span class="ds">отец парового двигателя и Индустриальной эпохи Швальцвальда.</span></li>
+            <li><span class="nm">Kain Himere</span><span class="rl">дирижабль</span><span class="ds">член экипажа, воссоединённый игроком с потерянной дочерью.</span></li>
+            <li><span class="nm">Maku и Digotz</span><span class="rl">трущобы</span><span class="ds">жители, открывающие путь в трущобы Лайтхальцена (квест «Friendship»).</span></li>
+            <li><span class="nm">Волчев <span class="lat">Wolchev</span></span><span class="rl">учёный Рекенбер</span><span class="ds">безумный глава тайных опытов над людьми в Био-лабораториях.</span></li>
+            <li><span class="nm">Kiel Hyre</span><span class="rl">изобретатель</span><span class="ds">из мести за Эллисию слился с Рекенбер; создатель роботов.</span></li>
+            <li><span class="nm">Kiel Jr.</span><span class="rl">антагонист</span><span class="ds">сын Киля, тайно превращавший роботов в убийц в Академии.</span></li>
+            <li><span class="nm">Elly / Ellyja</span><span class="rl">робот-девочка</span><span class="ds">воспротивилась перепрошивке; невольная свидетельница заговора.</span></li>
+          </ul>
+        </div>
+
+        <div class="ledger">
+          <div class="cap">Реестр главы</div>
+          <div class="q"><span class="ep">Ep 6</span><span class="qn"><b>Sage Job / Book of Ymir</b> — <span>Один создал мир из Сердца Имира; осколок держит Джуно</span></span></div>
+          <div class="q"><span class="ep">Ep 6</span><span class="qn"><b>Heart Fragment</b> — <span>кража осколка Валькирией Сарой Ирине; след реликвии по республике</span></span></div>
+          <div class="q"><span class="ep">Ep 6</span><span class="qn"><b>Rebirth / Transcendence</b> — <span>через Сердце Имира в Валгаллу, к Валькирии</span></span></div>
+          <div class="q"><span class="ep">Ep 8</span><span class="qn"><b>Einbroch · Pollution / Airship</b><span class="side">side-lore</span> — <span>Штраленштайн и паровая эпоха; система загрязнения; воссоединение Kain Himere с дочерью</span></span></div>
+          <div class="q"><span class="ep">Ep 9</span><span class="qn"><b>Friendship Quest</b> — <span>Лайтхальцен, трущобы; Maku, Digotz, Benkaistein</span></span></div>
+          <div class="q"><span class="ep">Ep 9–10</span><span class="qn"><b>Bio-Labs Entrance / Cursed Spirit</b> — <span>тайные опыты Рекенбер; Fishbone, Волчев; духи подопытных</span></span></div>
+          <div class="q"><span class="ep">Ep 10.3</span><span class="qn"><b>Kiel Hyre Quest</b> — <span>Эллисия, James Rossimer, Kiel Jr., роботы-убийцы, Elly, Kiel-D-01</span></span></div>
+        </div>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- ACT III -->
+    <section id="act3">
+      <div class="read">
+        <div class="actnum">Акт III</div>
+        <div class="eyebrow">Вера, лёд и родовое проклятие <span class="ep">Ep 10–11</span></div>
+        <h2>Святая ложь, запечатанный демон и смерть короля</h2>
+        <p class="lede">Три открытия этого акта бьют по трём опорам мира: по вере, по печатям, что держат древнее
+          зло, и по самой королевской крови. И все три оказываются гнилыми изнутри.</p>
+
+        <h3>Арунафельц: вера с двойным дном</h3>
+        <p>Ещё дальше, за горами, лежит затворническая <strong>Святая земля Арунафельц</strong> со столицей
+          <strong>Рахель</strong>, где веками поклоняются богине <strong>Фрейе</strong>; правит страной единственная
+          юная <strong>Папесса</strong> из Великого храма. В цепочке <strong>«Rachel Sanctuary»</strong> ты
+          добываешь рекомендательное письмо к верховному жрецу <strong>Sir Zhed</strong> и проходишь сквозь режим
+          закрытия храма — чтобы обнаружить, что под святилищем скрыта <strong>тайная Святая земля</strong>, чьё
+          истинное назначение неведомо даже самой Папессе. Верхушка духовенства во главе с Zhed считает юную
+          владычицу неопытной и вершит дела за её спиной: <em class="lat">почему это важно —</em> «святость»
+          Арунафельц оказывается ширмой для закулисной власти жрецов.</p>
+        <p>Побочная линия ведёт на ледяной север страны. В квесте <strong>«Ice Necklace»</strong> послушница
+          <strong>Urstia</strong> просит помочь; вмёрзшего в лёд <strong>Maheo</strong> вызволяют «Ветряным
+          молотом», что кузнец <strong>Hamion</strong> кует по твоей просьбе, — и всё это ведёт к вызову
+          саламандра <strong>Ktullanux</strong>, стража <strong>Огненной печати Тора</strong> в Ледяных пещерах.
+          Рядом — приграничный <strong>Веинс</strong> и жар <strong>вулкана Тор</strong>: лёд и пламя в одной стране.</p>
+
+        <h3>Башня Танатоса: герой, съеденный ненавистью</h3>
+        <p>В пустыне поднимается <strong>Башня Танатоса</strong> (<strong>«Thanatos Tower»</strong>), и из её недр
+          игрок впервые узнаёт имя того, кто держит древнее зло взаперти. Легендарный воин <strong>Танатос</strong>
+          сразился с огненным ётуном <strong>Суртом</strong>; сила их удара перенесла бой в <strong>пустыню
+          Сограт</strong>, где они рубились десять дней и ночей, «раскалывая небеса и землю». Танатос запечатал
+          Сурта — и бесследно исчез, а его <strong>дух остался стеречь башню</strong>, чтобы её вновь не превратили
+          в портал в Муспельхейм. В глубинном испытании <strong>«Память Танатоса»</strong> ангел-страж умоляет не
+          тревожить прошлое героя — а когда ты всё же вступаешь в его воспоминания, они оказываются
+          <strong>воспоминаниями ненависти</strong> (Odium, «Осколок Ненависти»). <em class="lat">Что это
+          значит:</em> спаситель мира не обрёл покой — он выжжен изнутри горем и злобой, и потому не может уйти.</p>
+
+        <h3>Безымянный остров: как убивают королей</h3>
+        <p>Самая мрачная тайна королевства открывается на <strong>Безымянном острове</strong>. Род
+          <strong>Гэболгов</strong> несёт древнее <strong>проклятие Ёрмунганда</strong> — чешуйчатую хворь.
+          <strong>Король Тристан III</strong> пытался изгнать её у трёх своих сыновей (обряд поручили жрецу
+          <strong>Bonnie Imbullea</strong>), но двоих принцев <strong>отравили</strong> ядом с этого самого острова,
+          что имитирует симптомы проклятия, — чтобы никто не заподозрил убийства. За этим стоит заговор внутри
+          <strong>семи королевских семей</strong>, желавших пресечь династию и посадить своего короля. Сломленный
+          гибелью наследников, Тристан бежал в Комодо, был схвачен там контрабандистами и заперт в
+          <strong>аббатстве</strong> острова, где безвестно погиб — и восстал <strong>нежитью</strong> (босс
+          <strong>Tristan III</strong>), пока странствующий авантюрист не упокоил своего короля, так и не узнав, кого
+          хоронит. А в глубинах того же аббатства зреет воскрешение демона <strong>Бафомета</strong>
+          (<strong>«Sealed Shrine»</strong>).</p>
+        <p>Тот же период уводит игрока и в <strong>Московию</strong> — обособленный край славянских сказок с ведьмой
+          <strong>Бабой-Ягой</strong> и трёхглавым драконом <strong>Гопиничем</strong>: культурная ветвь мира,
+          живущая своей фольклорной жизнью в стороне от главной спирали.</p>
+
+        <div class="reveal ember">
+          <div class="lbl">◈ Что узнаёшь в этом акте</div>
+          <p>Опоры мира ненадёжны. Вера Арунафельц — ширма для жрецов; печать на Сурте держит не покой, а
+            вечная ненависть его тюремщика; а королевскую кровь Рун-Мидгартс травят свои же, и даже король умирает
+            брошенным и оболганным. И впервые звучит имя <strong>Ёрмунганда</strong> — пока лишь как проклятие
+            древней династии; чем оно обернётся, откроется в самом конце (Акт VIII).</p>
+        </div>
+
+        <div class="cast">
+          <div class="cap">◭ Действующие лица</div>
+          <ul>
+            <li><span class="nm">Папесса Рахель</span><span class="rl">Арунафельц</span><span class="ds">юная владычица теократии Фрейи, отстранённая от истинных дел храма.</span></li>
+            <li><span class="nm">Sir Zhed</span><span class="rl">верховный жрец</span><span class="ds">глава духовенства, вершащий власть за спиной Папессы; хранитель тайн святилища.</span></li>
+            <li><span class="nm">Ktullanux</span><span class="rl">страж</span><span class="ds">ледяной саламандр Ледяных пещер, оберегающий Огненную печать Тора.</span></li>
+            <li><span class="nm">Танатос <span class="lat">Thanatos</span></span><span class="rl">легендарный воин</span><span class="ds">запечатал Сурта ценой десятидневной битвы; его дух, полный ненависти, стережёт башню.</span></li>
+            <li><span class="nm">Сурт <span class="lat">Surt</span></span><span class="rl">огненный ётун</span><span class="ds">запечатанный демон Муспельхейма; вырвется в Акте IV.</span></li>
+            <li><span class="nm">Король Тристан III</span><span class="rl">монарх</span><span class="ds">носитель проклятия Гэболгов; убит заговором, восстал нежитью на Безымянном острове.</span></li>
+            <li><span class="nm">Bonnie Imbullea</span><span class="rl">жрец-экзорцист</span><span class="ds">проводил обряд изгнания проклятия у принцев.</span></li>
+            <li><span class="nm">Бафомет <span class="lat">Baphomet</span></span><span class="rl">демон</span><span class="ds">пробуждается в аббатстве острова (Sealed Shrine).</span></li>
+          </ul>
+        </div>
+
+        <div class="ledger">
+          <div class="cap">Реестр главы</div>
+          <div class="q"><span class="ep">Ep 10.1</span><span class="qn"><b>Rachel Sanctuary / Peace for Arunafeltz</b> — <span>культ Фрейи; письмо к Zhed; тайная земля под храмом, отстранённая Папесса</span></span></div>
+          <div class="q"><span class="ep">Ep 11.1</span><span class="qn"><b>Ice Necklace</b><span class="side">side-lore</span> — <span>Urstia, Maheo, Hamion; вызов Ktullanux; Огненная печать Тора, Веинс, вулкан Тор</span></span></div>
+          <div class="q"><span class="ep">Ep 10.4</span><span class="qn"><b>Thanatos Tower / Память Танатоса</b> — <span>легенда о Сурте, битва в Сограте; воспоминания ненависти, дух-страж</span></span></div>
+          <div class="q"><span class="ep">Ep 11.3</span><span class="qn"><b>Nameless Island</b> — <span>проклятие Гэболгов; отравление принцев (заговор семи семей); гибель Тристана III</span></span></div>
+          <div class="q"><span class="ep">Ep 11.3</span><span class="qn"><b>Sealed Shrine</b> — <span>воскрешение Бафомета в аббатстве острова</span></span></div>
+          <div class="q"><span class="ep">Ep 11.x</span><span class="qn"><b>Moscovia</b><span class="side">side-lore</span> — <span>славянский край: Баба-Яга, дракон Гопинич (культурная ветвь)</span></span></div>
+        </div>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- ACT IV -->
+    <section id="act4">
+      <div class="read">
+        <div class="actnum">Акт IV</div>
+        <div class="eyebrow">Пробуждение бога-демона <span class="ep">Ep 12</span></div>
+        <h2>Морок падает</h2>
+        <p>То, чего боялись со времён Танатоса, свершается. В пустынном <strong>Мороке</strong> культ каждое
+          полнолуние приносил детей в жертву, пытаясь разбудить запечатанного <strong>Сурта</strong>. Печать
+          держалась волей <strong>Иггдрасиля</strong> — и была неприступна, пока демон не <strong>совратил
+          шёпотом дракона-стража Нидхёгг</strong> и не заставил её надорвать связь Древа с печатью. Ослабленных
+          уз хватило: <strong>Сатан Морок</strong> вырвался наружу.</p>
+        <p>Игрок застаёт последствия воочию. <strong>Замок Морока сравнён с землёй</strong>, город лежит в
+          руинах: вырвавшись, Морок первым делом <strong>уничтожил все пути</strong> к себе, чтобы люди больше
+          никогда не смогли его запечатать. Раненый, он скрывается в <strong>разломе измерения</strong>.
+          Континент собирает <strong>Континентальную гвардию</strong> (<strong>«Continental Guard»</strong>):
+          в <strong>Ущелье измерений</strong> отряды авантюристов вызывают и сообща валят
+          <strong>Сатана Морока</strong>. Но сам разлом у Морока теперь зияет открытым — и ведёт туда, куда
+          ещё не ступала нога человека.</p>
+        <div class="reveal ember">
+          <div class="lbl">◈ Что узнаёшь</div>
+          <p>Печати, на которые опирался мир, пали — потому что зло било не в замок, а в основу: в связь
+            Иггдрасиля со стражем Нидхёгг. Морок не хочет править — он хочет, чтобы его больше нельзя было
+            остановить. И бегство демона открывает дорогу в <strong>Новый Свет</strong>.</p>
+        </div>
+        <div class="ledger">
+          <div class="cap">Реестр главы</div>
+          <div class="q"><span class="ep">Ep 12.1</span><span class="qn"><b>Sealed Shrine / ритуал Морока</b> — <span>жертвы-дети, срыв печати через Нидхёгг</span></span></div>
+          <div class="q"><span class="ep">Ep 12.1</span><span class="qn"><b>Continental Guard</b> — <span>Ущелье измерений, бой с Сатаном Мороком (MVP)</span></span></div>
+        </div>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- ACT V -->
+    <section id="act5">
+      <div class="read">
+        <div class="actnum">Акт V</div>
+        <div class="eyebrow">Новый Свет <span class="ep">Ep 13–14</span></div>
+        <h2>За краем мира — и правда о Гласт Хейме</h2>
+        <p>Сквозь разлом Морока <strong>Объединённый союз Мидгарда</strong> снаряжает экспедицию под началом
+          командира <strong>Hibba Agip</strong> — и разбивает лагерь на другой стороне, в <strong>Ash Vacuum</strong>.
+          Так исполняется пророчество дерева Умбала: не алчные обрели клад, а искатели вышли <strong>в новый мир</strong>.
+          Вокруг лагеря — земли двух нечеловеческих народов: феи-<strong>Laphine</strong> в полях
+          <strong>Splendide</strong> и каменеющие <strong>Sapha</strong> в горах <strong>Manuk</strong>.</p>
+        <p>В <strong>Эль Дикастес</strong> (<strong>«Sapha's Visit»</strong>) ты входишь в кастовое общество
+          Sapha, зависящее от руды <strong>брадиум</strong>: без её инъекций они каменеют, «как старое дерево».
+          Здесь зреет интрига вокруг министра <strong>Ahat</strong> — беспамятного «особого» Sapha, которого
+          сочли невосприимчивым к болезни. Он дорос до высшей должности, меняет облик под собеседника и что-то
+          скрывает у разлома близ горы Камидаль (<strong>«Doha's Secret Orders»</strong>). Дальше, по следу
+          самого <strong>Сурта</strong>, ты пересекаешь <strong>Bifrost</strong> и попадаешь в
+          <strong>Эклаге</strong> — город фей в <strong>Альфхейме</strong> (том самом эльфийском краю, что искал
+          Metz в квесте «The Sign»). Круг лора начинает смыкаться.</p>
+        <p>И вот — <strong>кульминация-раскрытие</strong>. Инстанс <strong>«Old Glast Heim»</strong> отправляет
+          тебя в <strong>прошлое</strong>, в ночь гибели замка, чью загадку ты носил с первого часа игры.
+          Валькирия <strong>Химмельмец</strong> напала на Гласт Хейм в отсутствие короля
+          <strong>Шмитца фон Вальтера</strong>, чтобы добыть <strong>Сердце Имира</strong> — формально для
+          <strong>Фрейи</strong>, но втайне для себя, мечтая стать полноценной богиней. Она обратила рыцарей
+          <strong>Калицбурга</strong> в нежить против их же командира <strong>Генриха</strong> и мудреца
+          <strong>Вармундта</strong>. Рыцарь <strong>Геральт</strong>, заслонивший Сердце, был сломлен пытками и
+          превращён в чудовище <strong>Амдараис</strong>. Похитив Сердце, Химмельмец оставила чёрный шар, что
+          растлил город; король <strong>Шмидт</strong> пожертвовал собой, приняв тьму, — а уцелевшие семьи потом
+          оклеветали его как тирана, и так пал Гласт Хейм.</p>
+        <div class="reveal aurora">
+          <div class="lbl">◈ Что узнаёшь</div>
+          <p>Руины из твоего первого часа — не абстрактное подземелье, а место предательства и жертвы: за Сердцем
+            Имира охотятся Валькирии, и одна из них ради божественности погубила целый замок. Новый Свет и старый
+            Мидгард оказались одной историей.</p>
+        </div>
+        <div class="ledger">
+          <div class="cap">Реестр главы</div>
+          <div class="q"><span class="ep">Ep 13.1</span><span class="qn"><b>Ash Vacuum / Into the Unknown</b> — <span>экспедиция Hibba Agip; Splendide (Laphine), Manuk (Sapha)</span></span></div>
+          <div class="q"><span class="ep">Ep 13.3</span><span class="qn"><b>Sapha's Visit / Doha's Secret Orders</b> — <span>Эль Дикастес, брадиум, тайна министра Ahat</span></span></div>
+          <div class="q"><span class="ep">Ep 14.1–2</span><span class="qn"><b>Mora / Eclage</b> — <span>по следу Сурта через Bifrost в Альфхейм, город фей Laphine</span></span></div>
+          <div class="q"><span class="ep">Ep 14.3</span><span class="qn"><b>Old Glast Heim</b> — <span>падение замка: Химмельмец, Геральт→Амдараис, жертва короля Шмидта</span></span></div>
+          <div class="q"><span class="ep">Ep 14.3</span><span class="qn"><b>Morse's Cave</b> — <span>логово прислужников Морока (продолжение Bios Island)</span></span></div>
+        </div>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- ACT VI -->
+    <section id="act6">
+      <div class="read">
+        <div class="actnum">Акт VI</div>
+        <div class="eyebrow">Наследие манхвы и корона <span class="ep">Ep 15–16</span></div>
+        <h2>Фенрир, пустой трон и украденная корона</h2>
+        <p>Именно здесь в игру входит наследие оригинальной манхвы — и делает это официально. Инстанс
+          <strong>«Sarah and Fenrir»</strong> открывается через разлом в лагере Нового Света и переносит тебя в
+          <strong>мир манхвы</strong>: генерал <strong>Spiegel</strong> просит <strong>Фенрир</strong> и
+          <strong>Ирис</strong> защитить <strong>Сердце Имира</strong> под замком Пронтеры. В яростной схватке с
+          ведьмой <strong>Bijou</strong> Валькирия <strong>Сара</strong> — единокровная сестра Ирис — убивает
+          ведьму, а Фенрир успевает исцелить Ирис. Это единственная точка, где герои комикса действуют в каноне игры.</p>
+        <p>Тем временем в Рун-Мидгартс <strong>пустует трон</strong>: после гибели Тристана III и его сыновей
+          династия прервана. Квест <strong>«Banquet of Heroes»</strong> сажает тебя за королевский банкет, где
+          представители <strong>семи семей</strong> — тех самых, что уже плели заговор, — решают, кому носить
+          корону. И тут же (<strong>«Terra Gloria»</strong>) священную корону <strong>Terra Gloria</strong>
+          похищают: фракция <strong>Heart Hunters</strong> уносит её в Швальцвальд, и вместе с новыми союзниками
+          <strong>Nihil</strong>, <strong>Spica</strong> и <strong>Skia</strong> ты идёшь по следу.</p>
+        <div class="reveal">
+          <div class="lbl">◈ Что узнаёшь</div>
+          <p>Манхва не «отменена», а вплетена в игру как отдельный слой: Фенрир, Ирис и Сара реальны в этом мире.
+            А политический кризис из Акта III созрел — семь семей делят опустевший трон, и кто-то уже охотится
+            за реликвиями власти.</p>
+        </div>
+        <div class="ledger">
+          <div class="cap">Реестр главы</div>
+          <div class="q"><span class="ep">инстанс</span><span class="qn"><b>Sarah and Fenrir</b> — <span>мир манхвы в каноне игры: Spiegel, Фенрир, Ирис, Сара, ведьма Bijou</span></span></div>
+          <div class="q"><span class="ep">Ep 16.1</span><span class="qn"><b>Banquet of Heroes</b> — <span>королевский банкет, семь семей, выбор нового короля</span></span></div>
+          <div class="q"><span class="ep">Ep 16.2</span><span class="qn"><b>Terra Gloria</b> — <span>кража священной короны; Heart Hunters; Nihil, Spica, Skia</span></span></div>
+        </div>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- ACT VII -->
+    <section id="act7">
+      <div class="read">
+        <div class="actnum">Акт VII</div>
+        <div class="eyebrow">Иллюзия и молитва <span class="ep">Ep 17–18</span></div>
+        <h2>Захваченная лаборатория и раскол веры</h2>
+        <p>Погоня за короной приводит к силе под названием <strong>«Иллюзия»</strong>. В эпизоде
+          <strong>«Illusion»</strong> оказывается, что аннекс-лаборатория Рекенбер <strong>Regenschirm</strong>
+          захвачена людьми под началом <strong>Chelin</strong>, бывшего капитана охраны корпорации; ты действуешь
+          вместе с <strong>Rebellion</strong>. В подземельях <strong>Rudus</strong> вы находите ребёнка по имени
+          <strong>Morning</strong>, от которого веет необъяснимой тревогой, а в глубине комплекса <strong>Cor</strong>
+          исследователь Иллюзии нападает без разбора — и когда его останавливают, открывается неожиданная правда.
+          В эту же эпоху игра добавляет <strong>Lasagna</strong> — родину расы <strong>Дорам</strong>, кошколюдей,
+          и их класс призывателя.</p>
+        <p>След Иллюзии тянется обратно к вере. В <strong>«Direction of Prayer»</strong>, разобрав природу
+          Иллюзии в <strong>особняке Вармундта</strong>, ты возвращаешься в <strong>Арунафельц</strong> и застаёшь
+          <strong>раскол общества</strong>: в Храме зреет коррупция, а <strong>верховный жрец Amal</strong>
+          (отец <strong>Miriam</strong>) намерен изгнать из страны всех коренных жителей. Религия Фрейи, что
+          когда-то «преобразила» этот народ, теперь готова его вычистить.</p>
+        <div class="reveal">
+          <div class="lbl">◈ Что узнаёшь</div>
+          <p>«Тёмная наука» Рекенбер пережила саму корпорацию — её лаборатории и «Иллюзию» подхватили новые руки.
+            А святая земля Фрейи изнутри разъедена нетерпимостью: благочестие Арунафельц оборачивается чисткой.</p>
+        </div>
+        <div class="ledger">
+          <div class="cap">Реестр главы</div>
+          <div class="q"><span class="ep">Ep 17.1</span><span class="qn"><b>Illusion</b> — <span>Regenschirm захвачен Chelin; Rebellion; Rudus, ребёнок Morning; Cor</span></span></div>
+          <div class="q"><span class="ep">Ep 17.1</span><span class="qn"><b>Lasagna</b> — <span>родина расы Дорам (кошколюди, класс Summoner)</span></span></div>
+          <div class="q"><span class="ep">Ep 18</span><span class="qn"><b>Direction of Prayer</b> — <span>особняк Вармундта; раскол Арунафельц; жрец Amal, Miriam</span></span></div>
+        </div>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- ACT VIII -->
+    <section id="act8">
+      <div class="read">
+        <div class="actnum">Акт VIII</div>
+        <div class="eyebrow">Возвращение змея <span class="ep">Ep 19–21 · новейший канон</span></div>
+        <h2>Ёрмунганд, лёд и путь в прошлое</h2>
+        <p>Спираль замыкается на том, с чего начиналось королевство. По следу антагониста <strong>Bagot</strong>
+          ты уходишь на ледяной север, за море, в <strong>Issgard</strong> (<strong>«Land of Snow Flowers»</strong>) —
+          страну, где заточён <strong>Ёрмунганд</strong> и его последователи. Игра проясняет старую загадку из
+          Акта III: <strong>Церковь Ёрмунганда</strong>, наславшая проклятие на род Гэболгов, не сгинула — её
+          изгнали из Мидгарда и <strong>запечатали во льдах</strong> неведомой силой, а стражи с тех пор берегут
+          печать. Цель <strong>Bagot</strong> — воскресить змея; твоя задача — не дать этому случиться. В эпизоде
+          <strong>«The Undying»</strong> погоня уходит вглубь, в <strong>Ледяной замок</strong>, к культу бессмертия.</p>
+        <p>А затем — самый смелый ход сюжета. В <strong>«Age of Heroes»</strong> маг <strong>Nilem</strong>
+          исследует разрыв измерения, и тебя забрасывает в <strong>прошлое</strong> — в <strong>эпоху до основания
+          Рун-Мидгартс</strong>, в древние <strong>Альберту</strong> и <strong>Lunaforma</strong>, где ты сходишься
+          с <strong>сектой Ёрмунганда</strong> у самых истоков. Тот самый змей, что по легенде вверг мир в хаос и
+          был изгнан семью воинами-основателями, оказывается сквозной угрозой — от мифа об основании через
+          проклятие королевской крови до сегодняшнего культа. Это самый свежий канон корейского сервера; эпизод
+          22 публично ещё не задокументирован.</p>
+        <div class="reveal aurora">
+          <div class="lbl">◈ Что узнаёшь</div>
+          <p>Всё связано одним змеем. Ёрмунганд из мифа об основании, проклятие Гэболгов и ледяной культ Issgard —
+            звенья одной цепи, и игрок наконец видит её начало собственными глазами, в эпохе героев-основателей.</p>
+        </div>
+        <div class="ledger">
+          <div class="cap">Реестр главы</div>
+          <div class="q"><span class="ep">Ep 19</span><span class="qn"><b>Issgard, Land of Snow Flowers</b> — <span>по следу Bagot; ледяная тюрьма Ёрмунганда и его Церкви</span></span></div>
+          <div class="q"><span class="ep">Ep 20</span><span class="qn"><b>The Undying</b> — <span>Ледяной замок, культ бессмертия/Ёрмунганда; Horuru</span></span></div>
+          <div class="q"><span class="ep">Ep 21</span><span class="qn"><b>Age of Heroes</b> — <span>маг Nilem; прошлое до основания королевства; Альберта, Lunaforma; секта Ёрмунганда</span></span></div>
+        </div>
+      </div>
+    </section>
+    <hr class="sec-rule">
+
+    <!-- EPILOGUE -->
+    <section id="epilogue">
+      <div class="read">
+        <div class="eyebrow">Эпилог <span class="ep">итог</span></div>
+        <h2>Четыре нити одной саги</h2>
+        <p class="lede">Пройдя сотни квестов, игрок держит в руках не набор историй, а одно полотно. Вот нити,
+          которые прошивают его насквозь.</p>
+      </div>
+      <div class="threads">
+        <div class="thread"><div class="tag">Нить · реликвия</div><h3>Сердце Имира</h3>
+          <p>Основа мира и приз для всех: держит Джуно, украдено Сарой, отнято Химмельмец у Гласт Хейма, защищено
+            Фенрир под Пронтерой. За осколки идёт тихая война богов и смертных.</p></div>
+        <div class="thread ember"><div class="tag">Нить · змей</div><h3>Ёрмунганд</h3>
+          <p>Вверг мир в хаос при основании (семь воинов), проклял род Гэболгов (Безымянный остров), а его Церковь
+            вернулась из ледяного плена в Ep 19–21. Начало этой нити игрок видит в прошлом.</p></div>
+        <div class="thread aurora"><div class="tag">Нить · богиня</div><h3>Фрейя и Валькирии</h3>
+          <p>Преданная Одином богиня разрушения; её Валькирии (Химмельмец, Сара) охотятся за Сердцем, её культ
+            правит Арунафельц и гниёт изнутри. Через перерождение герой сам предстаёт перед Валькирией.</p></div>
+        <div class="thread ember"><div class="tag">Нить · демон</div><h3>Сурт и падение Морока</h3>
+          <p>Запечатан Танатосом, освобождён через совращение Нидхёгг, сравнял Морок и бежал в разлом — и этим
+            открыл дорогу в Новый Свет, куда уходит вся вторая половина саги.</p></div>
+      </div>
+      <div class="read">
+        <div class="reveal">
+          <div class="lbl">◈ О манхве и каноне</div>
+          <p>Согласно твоей задаче, всё изложено по канону игры. Манхва Ли Мён Джина входит в него ровно в одном
+            месте — инстансе <strong>«Sarah and Fenrir»</strong>, где Фенрир, Ирис и Сара действуют напрямую; имена
+            Валькирий из комикса (например, <strong>Lisa Kahn Himmelmez</strong>) игра тоже переняла. Всё остальное —
+            собственная история Gravity, рассказанная руинами, призраками и репликами тысяч NPC.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Сага Мидгарда · повествовательное прохождение Ragnarok Online</span>
+      <span>Канон игры · порядок открытия игроком · до Ep 21 (2026)</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var btn = document.getElementById("themebtn");
+  function currentDark(){
+    var t = document.documentElement.getAttribute("data-theme");
+    if(t) return t === "dark";
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  if(btn) btn.addEventListener("click", function(){
+    document.documentElement.setAttribute("data-theme", currentDark() ? "light" : "dark");
+  });
+
+  var links = [].slice.call(document.querySelectorAll("nav.toc a"));
+  var map = {}; links.forEach(function(a){ map[a.getAttribute("href").slice(1)] = a; });
+  var sections = [].slice.call(document.querySelectorAll("main section"));
+  if("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          links.forEach(function(a){ a.classList.remove("active"); });
+          var a = map[e.target.id]; if(a) a.classList.add("active");
+        }
+      });
+    }, { rootMargin: "-35% 0px -60% 0px", threshold: 0 });
+    sections.forEach(function(s){ io.observe(s); });
+  }
+
+  var cv = document.getElementById("sky");
+  if(cv && cv.getContext){
+    var ctx = cv.getContext("2d"), stars=[], W=0,H=0, dpr=Math.min(window.devicePixelRatio||1,2);
+    function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+    function hexA(hex,a){ hex=hex.replace('#',''); if(hex.length===3) hex=hex.replace(/(.)/g,'$1$1');
+      var n=parseInt(hex,16); if(isNaN(n)) return "rgba(200,160,70,"+a+")";
+      return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+a+")"; }
+    function resize(){
+      var r=cv.getBoundingClientRect(); W=r.width;H=r.height;
+      cv.width=Math.max(1,W*dpr); cv.height=Math.max(1,H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+      stars=[]; var n=Math.round(W*H/9000);
+      for(var i=0;i<n;i++) stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.2,
+        a:Math.random()*.5+.2,tw:Math.random()*Math.PI*2,sp:Math.random()*.6+.15});
+    }
+    function draw(t){
+      ctx.clearRect(0,0,W,H); var dark=currentDark(), gold=css("--gold"), aur=css("--aurora");
+      var g=ctx.createRadialGradient(W*0.28,H*0.2,10,W*0.28,H*0.2,Math.max(W,H)*0.75);
+      g.addColorStop(0,hexA(aur,dark?0.15:0.09)); g.addColorStop(0.5,hexA(gold,dark?0.06:0.05)); g.addColorStop(1,"rgba(0,0,0,0)");
+      ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+      for(var i=0;i<stars.length;i++){ var s=stars[i];
+        var tw=reduce?s.a:s.a*(0.55+0.45*Math.sin(t*0.001*s.sp+s.tw));
+        ctx.beginPath(); ctx.fillStyle=hexA(gold,tw*(dark?0.9:0.5)); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill(); }
+    }
+    function loop(t){ draw(t); requestAnimationFrame(loop); }
+    resize(); if(reduce) draw(0); else requestAnimationFrame(loop);
+    var to; window.addEventListener("resize", function(){ clearTimeout(to); to=setTimeout(function(){ resize(); if(reduce) draw(0); },150); });
+  }
+})();
+</script>

@@ -1,0 +1,160 @@
+{
+  "_meta": {
+    "title": "Ragnarok Online — episodes (kRO)",
+    "scope": "kRO global patches. v1 covers Episodes 1-3. Two numbering schemes exist (kRO patch numbers vs iRO 'episode' labels); this file follows kRO patch numbering and notes the launch era absorbed alpha/beta content.",
+    "note_ru": "Ранний kRO присваивал номера эпизодов задним числом. Ep 1.0 'Start of the Adventure' — это коммерческий запуск, вобравший контент альфы и двух бет (включая Al De Baran, Clock Tower, Glast Heim, карты, вторые профессии и PvP).",
+    "sources": [
+      "hazyforest.com/episodes:list",
+      "ragnarok.fandom.com/wiki/Episode_Updates_(RO)",
+      "github.com/cydh/rathena-wiki History_of_Ragnarok_Emulation",
+      "ragnarok.wiki/Episodes_(Ragnarok_Online)",
+      "irowiki.org/wiki/Lutie, /wiki/Comodo",
+      "ragnarok.fandom.com/wiki/Toy_Factory, /wiki/Comodo, /wiki/Kafra_Corporation"
+    ],
+    "updated": "2026-07-11"
+  },
+  "episodes": [
+    {
+      "id": "ep1",
+      "number": "1.0",
+      "name": "Start of the Adventure",
+      "name_ru": "Начало приключения",
+      "theme_ru": "Королевство Рун-Мидгартс",
+      "date_kro": "2002-08-03",
+      "era_ru": "Запуск (вобрал альфу и бета 1–2)",
+      "summary_ru": "Коммерческий запуск Ragnarok Online. Открывается ядро мира — королевство Рун-Мидгартс с шестью городами, базовой системой профессий и первыми подземельями. Сюжета как цепочки квестов почти нет: игрок сам исследует мир, качается и меняет профессию. Лор задаётся фоном (основание королевства, Церковь Одина), а не квестами.",
+      "adds": {
+        "towns": [
+          "prontera",
+          "morocc_town",
+          "geffen",
+          "payon",
+          "alberta",
+          "izlude",
+          "aldebaran"
+        ],
+        "dungeons": [
+          "culvert",
+          "byalan",
+          "geffen_dun",
+          "payon_cave",
+          "sphinx",
+          "sunken_ship",
+          "ant_hell",
+          "glast_heim",
+          "clock_tower",
+          "mjolnir"
+        ],
+        "classes_ru": [
+          "Novice (Новичок) — стартовый класс",
+          "Первые профессии (1-1): Swordman, Mage, Archer, Acolyte, Merchant, Thief",
+          "Вторые профессии (2-1, добавлены в Beta 2): Knight, Priest, Wizard, Blacksmith, Hunter, Assassin",
+          "Профессии 2-2 (Crusader, Monk, Sage, Alchemist, Rogue, Bard, Dancer) — добавлены ПОЗЖЕ Ep 3, вне scope"
+        ],
+        "mechanics_ru": [
+          "Система профессий: смена класса через гильдейские квесты, раздельный Base/Job level",
+          "Kafra Corporation: хранилище, точка сохранения, платный телепорт",
+          "Карты экипировки (equipment cards) — из монстров, вставляются в снаряжение (бета 2)",
+          "PvP-комнаты (бета 2)",
+          "Партии, базовая торговля, магазины-лотки"
+        ],
+        "quests": [
+          "job_swordman",
+          "job_mage",
+          "job_archer",
+          "job_acolyte",
+          "job_merchant",
+          "job_thief",
+          "side_culvert_register",
+          "access_culvert",
+          "side_prontera_phd",
+          "side_payon_granny",
+          "side_payon_earmuffs",
+          "side_morocc_stoppost",
+          "side_geffen_welding",
+          "side_alberta_doll",
+          "job_knight",
+          "job_priest",
+          "job_wizard",
+          "job_blacksmith",
+          "job_hunter",
+          "job_assassin"
+        ],
+        "characters": [
+          "tristan3",
+          "kafra_corp"
+        ]
+      }
+    },
+    {
+      "id": "ep2",
+      "number": "2.0",
+      "name": "Lutie",
+      "name_ru": "Люти",
+      "theme_ru": "Рождественский город и Фабрика игрушек",
+      "date_kro": "2002-12-17",
+      "era_ru": "Первый сезонный контент",
+      "summary_ru": "Первый праздничный апдейт: на дальнем севере, за снегами, появляется город вечного Рождества Люти. Сюда попадают из Al De Baran через NPC Mr. Claus (бесплатный телепорт). Над городом нависает заброшенная Фабрика игрушек — первое подземелье с сюжетным подтекстом: её основатель загадочно умер, а созданная им «последняя кукла» обрела человеческие чувства и, по слухам, убила создателя. Фабрика заброшена и заселена ожившими игрушками.",
+      "adds": {
+        "towns": [
+          "lutie"
+        ],
+        "dungeons": [
+          "toy_factory"
+        ],
+        "classes_ru": [],
+        "mechanics_ru": [
+          "Модель сезонного/праздничного контента (Рождество) — первый тематический город и ивент",
+          "Бесплатный телепорт-хаб через NPC (Mr. Claus в Al De Baran)"
+        ],
+        "quests": [
+          "access_lutie",
+          "side_titicupe"
+        ],
+        "characters": [
+          "mr_claus",
+          "santa_claus",
+          "toy_founder",
+          "last_doll",
+          "stormy_knight",
+          "titicupe"
+        ]
+      }
+    },
+    {
+      "id": "ep3",
+      "number": "3.0",
+      "name": "Comodo",
+      "name_ru": "Комодо",
+      "theme_ru": "Город азарта и телепорт-сеть Kafra",
+      "date_kro": "2003-02-04",
+      "era_ru": "Расширение сервисов и карты",
+      "summary_ru": "На самом южном мысу королевства открывается Комодо — «город азарта»: пляжный курорт с огнями, карнавалом и игорными домами, аналог Лас-Вегаса в мире RO. Здесь расположен второй штаб Kafra Corporation, и именно с этого патча платная телепорт-сеть Kafra связывает города королевства. Комодо — дом профессий Bard и Dancer (их смена класса проходит тут). По лору место когда-то было прибежищем зла под властью ведьмы Мелопсум, побеждённой в «Войне ведьмы».",
+      "adds": {
+        "towns": [
+          "comodo"
+        ],
+        "dungeons": [
+          "comodo_fields"
+        ],
+        "classes_ru": [
+          "Комодо — будущий хаб профессий Bard/Dancer (сами классы 2-2 включены позже Ep 3)"
+        ],
+        "mechanics_ru": [
+          "Kafra Teleport Service: платная телепорт-сеть между городами (главная механика патча)",
+          "Азартные игры: обмен и «прокрутка» 3-каратных бриллиантов у Kachua ради случайной экипировки",
+          "Пляжные поля вокруг Комодо (Kokomo/побережья) как новые зоны фарма"
+        ],
+        "quests": [
+          "access_comodo",
+          "side_comodo_camp"
+        ],
+        "characters": [
+          "kafra_corp",
+          "kachua",
+          "melopsum"
+        ]
+      }
+    }
+  ]
+}

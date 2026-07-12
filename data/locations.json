@@ -1,0 +1,176 @@
+{
+  "_meta": {
+    "scope": "Towns and dungeons/fields introduced in kRO Episodes 1-3. 'kind' = town | dungeon.",
+    "updated": "2026-07-11"
+  },
+  "locations": [
+    {
+      "id": "prontera",
+      "name": "Prontera",
+      "name_ru": "Пронтера",
+      "kind": "town",
+      "episode": "ep1",
+      "desc_ru": "Столица Рун-Мидгартс: святилище Одина, Церковь Пронтеры, рыцарство короля. Транспортный и социальный центр мира."
+    },
+    {
+      "id": "morocc_town",
+      "name": "Morocc",
+      "name_ru": "Морок",
+      "kind": "town",
+      "episode": "ep1",
+      "desc_ru": "Торговый город на краю пустыни; ворота к пирамидам и Сфинксу. Позже — эпицентр падения Сатаны Морока."
+    },
+    {
+      "id": "geffen",
+      "name": "Geffen",
+      "name_ru": "Геффен",
+      "kind": "town",
+      "episode": "ep1",
+      "desc_ru": "Город магии с Гильдией магов и башней-подземельем. Центр смены магических профессий."
+    },
+    {
+      "id": "payon",
+      "name": "Payon",
+      "name_ru": "Пайон",
+      "kind": "town",
+      "episode": "ep1",
+      "desc_ru": "Горная деревня лучников с традиционным укладом и культом предков; рядом — Пещера Пайона."
+    },
+    {
+      "id": "alberta",
+      "name": "Alberta",
+      "name_ru": "Альберта",
+      "kind": "town",
+      "episode": "ep1",
+      "desc_ru": "Портовый торговый город, корабли к другим континентам; узел профессии Merchant."
+    },
+    {
+      "id": "izlude",
+      "name": "Izlude",
+      "name_ru": "Излюд",
+      "kind": "town",
+      "episode": "ep1",
+      "desc_ru": "Город-спутник Пронтеры и гавань; ассоциация мечников. Отсюда ныряют в подводное подземелье Byalan."
+    },
+    {
+      "id": "aldebaran",
+      "name": "Al De Baran",
+      "name_ru": "Аль Де Баран",
+      "kind": "town",
+      "episode": "ep1",
+      "desc_ru": "Северный город, штаб Kafra Corporation и Часовая башня (Clock Tower). Позже — ворота в Люти."
+    },
+    {
+      "id": "culvert",
+      "name": "Prontera Culvert",
+      "name_ru": "Каналы Пронтеры",
+      "kind": "dungeon",
+      "episode": "ep1",
+      "desc_ru": "Канализация под столицей — стартовое низкоуровневое подземелье."
+    },
+    {
+      "id": "byalan",
+      "name": "Byalan Island",
+      "name_ru": "Остров Бьялан",
+      "kind": "dungeon",
+      "episode": "ep1",
+      "desc_ru": "Подводная пещера у Излюда, спуск по уровням в морскую глубину."
+    },
+    {
+      "id": "geffen_dun",
+      "name": "Geffen Dungeon",
+      "name_ru": "Подземелье Геффена",
+      "kind": "dungeon",
+      "episode": "ep1",
+      "desc_ru": "Башня/подземелье под городом магов, обитель нежити и демонов."
+    },
+    {
+      "id": "payon_cave",
+      "name": "Payon Cave",
+      "name_ru": "Пещера Пайона",
+      "kind": "dungeon",
+      "episode": "ep1",
+      "desc_ru": "Пещера у деревни лучников, кишащая зомби и скелетами."
+    },
+    {
+      "id": "sphinx",
+      "name": "Sphinx / Pyramids",
+      "name_ru": "Сфинкс и Пирамиды",
+      "kind": "dungeon",
+      "episode": "ep1",
+      "desc_ru": "Гробницы в пустыне у Морока; ранняя ниточка к египетскому пласту лора (Осирис, Сет)."
+    },
+    {
+      "id": "sunken_ship",
+      "name": "Sunken Ship",
+      "name_ru": "Затонувший корабль",
+      "kind": "dungeon",
+      "episode": "ep1",
+      "desc_ru": "Затонувшее судно у побережья; дом MVP Kraken/Whisper."
+    },
+    {
+      "id": "ant_hell",
+      "name": "Ant Hell",
+      "name_ru": "Муравейник",
+      "kind": "dungeon",
+      "episode": "ep1",
+      "desc_ru": "Гнездо гигантских муравьёв в пустыне Морока — популярное место фарма."
+    },
+    {
+      "id": "glast_heim",
+      "name": "Glast Heim",
+      "name_ru": "Гласт Хейм",
+      "kind": "dungeon",
+      "episode": "ep1",
+      "desc_ru": "Огромный разрушенный замок к северу — крупнейшее раннее подземелье; вернётся ключевой ареной в поздних эпизодах."
+    },
+    {
+      "id": "clock_tower",
+      "name": "Clock Tower",
+      "name_ru": "Часовая башня",
+      "kind": "dungeon",
+      "episode": "ep1",
+      "desc_ru": "Механическое подземелье в Al De Baran с часовыми големами (добавлено в бете 2, сен. 2002)."
+    },
+    {
+      "id": "mjolnir",
+      "name": "Mjolnir Mountains",
+      "name_ru": "Горы Мьёльнир",
+      "kind": "dungeon",
+      "episode": "ep1",
+      "desc_ru": "Горный массив в центре континента; поля и рудники между Геффеном и Пронтерой."
+    },
+    {
+      "id": "lutie",
+      "name": "Lutie",
+      "name_ru": "Люти",
+      "kind": "town",
+      "episode": "ep2",
+      "desc_ru": "Город вечного Рождества за северными снегами; попадают сюда из Al De Baran через Mr. Claus."
+    },
+    {
+      "id": "toy_factory",
+      "name": "Toy Factory",
+      "name_ru": "Фабрика игрушек",
+      "kind": "dungeon",
+      "episode": "ep2",
+      "desc_ru": "Заброшенная фабрика на севере Люти (2 карты) с ожившими игрушками; MVP — Stormy Knight."
+    },
+    {
+      "id": "comodo",
+      "name": "Comodo",
+      "name_ru": "Комодо",
+      "kind": "town",
+      "episode": "ep3",
+      "desc_ru": "«Город азарта» на южном мысу: пляж, огни, карнавал, игорные дома; второй штаб Kafra и узел профессий Bard/Dancer. По словам местных, весь город построен внутри огромной природной пещеры."
+    },
+    {
+      "id": "comodo_fields",
+      "name": "Comodo Beaches",
+      "name_ru": "Побережья Комодо",
+      "kind": "dungeon",
+      "episode": "ep3",
+      "desc_ru": "Пляжные и лесные поля вокруг Комодо — новые зоны фарма, открытые вместе с телепорт-сетью Kafra."
+    }
+  ]
+}

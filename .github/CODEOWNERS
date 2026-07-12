@@ -1,0 +1,9 @@
+# Every change requires review from the repo owner before it can be merged.
+#
+# ACTION REQUIRED: replace @YOUR_GITHUB_USERNAME with your actual GitHub handle.
+# A username that does not exist is silently ignored by GitHub (no review enforced).
+#
+# To enforce it: Settings -> Branches -> add a branch protection rule for `main`
+# with "Require a pull request before merging" + "Require review from Code Owners".
+
+* @YOUR_GITHUB_USERNAME
