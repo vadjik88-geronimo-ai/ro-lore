@@ -1,3 +1,9 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рагнарёк Online: история мира — RO Lore</title>
 <style>
   :root{
     color-scheme: light dark;
@@ -213,7 +219,22 @@
 
   .dropcap::first-letter{font-family:var(--font-display);float:left;font-size:3.4em;line-height:.78;
     padding:.05em .12em 0 0;color:var(--gold);font-weight:700}
+  /* cross-page site navigation */
+  .site-nav{display:flex;flex-wrap:wrap;gap:.25rem;align-items:center;
+    padding:.5rem clamp(12px,4vw,32px);background:var(--bg-2);border-bottom:1px solid var(--line);
+    font:600 .9rem/1.1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .site-nav a{color:var(--ink-soft,var(--ink,currentColor));text-decoration:none;padding:.4rem .7rem;border-radius:6px;transition:background .15s,color .15s}
+  .site-nav a:hover{background:var(--bg-3,var(--bg-2));color:var(--ink,currentColor)}
+  .site-nav a[aria-current="page"]{color:var(--gold);background:var(--bg-3,var(--bg-2))}
 </style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Разделы">
+  <a href="index.html" aria-current="page">Мир</a>
+  <a href="playthrough.html">Прохождение</a>
+  <a href="codex.html">Каталог</a>
+  <a href="tree.html">Дерево квестов</a>
+</nav>
 
 <a class="skip" href="#intro">К содержанию</a>
 
@@ -775,3 +796,6 @@
   }
 })();
 </script>
+
+</body>
+</html>

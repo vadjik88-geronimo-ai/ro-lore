@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RO Codex — база квестов, персонажей и эпизодов (kRO)</title>
 <style>
   :root{
@@ -216,7 +221,22 @@
   footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-family:var(--font-ui);
     font-size:.74rem;color:var(--ink-soft);line-height:1.6}
   @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  /* cross-page site navigation */
+  .site-nav{display:flex;flex-wrap:wrap;gap:.25rem;align-items:center;
+    padding:.5rem clamp(12px,4vw,32px);background:var(--bg-2);border-bottom:1px solid var(--line);
+    font:600 .9rem/1.1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .site-nav a{color:var(--ink-soft,var(--ink,currentColor));text-decoration:none;padding:.4rem .7rem;border-radius:6px;transition:background .15s,color .15s}
+  .site-nav a:hover{background:var(--bg-3,var(--bg-2));color:var(--ink,currentColor)}
+  .site-nav a[aria-current="page"]{color:var(--gold);background:var(--bg-3,var(--bg-2))}
 </style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Разделы">
+  <a href="index.html">Мир</a>
+  <a href="playthrough.html">Прохождение</a>
+  <a href="codex.html" aria-current="page">Каталог</a>
+  <a href="tree.html">Дерево квестов</a>
+</nav>
 
 <a class="skip" href="#view">К каталогу</a>
 <div class="shell">
@@ -3983,3 +4003,6 @@
   @keyframes flash{0%,100%{box-shadow:var(--shadow)}22%{box-shadow:0 0 0 2px var(--gold),0 10px 30px rgba(0,0,0,.2)}}
   @media (prefers-reduced-motion:reduce){.flash{animation:none}}
 </style>
+
+</body>
+</html>
